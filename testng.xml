@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<!-- 48 test executions: 29 @Test methods, 4 of them data-driven
-     (login invalid x3, login empty x3, dashboard widgets x6, modules x11). -->
+<!-- 74 test executions: 55 @Test methods, 4 of them data-driven
+     (login invalid x3, login empty x3, dashboard widgets x6, modules x11;
+     the remaining 51 methods run once each). -->
 <suite name="OrangeHRM Suite">
     <test name="OrangeHRM Demo Tests">
         <classes>

@@ -9,8 +9,9 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 /**
- * Login matrix and forgot-password flow. Cases TC-OH-01 to TC-OH-10 in
- * TEST_CASES.md (10 executions: 4 plain tests + 2 data-driven tests x 3 rows).
+ * Login matrix and forgot-password flow. Cases TC-OH-01 to TC-OH-10 and
+ * TC-OH-49 in TEST_CASES.md (11 executions: 5 plain tests + 2 data-driven
+ * tests x 3 rows).
  */
 public class LoginTest extends BaseTest {
 
@@ -80,5 +81,15 @@ public class LoginTest extends BaseTest {
         LoginPage login = forgot.clickCancel();
         Assert.assertTrue(login.isLoaded(), "Cancel should return to the login form");
         Assert.assertTrue(driver.getCurrentUrl().contains("/auth/login"));
+    }
+
+    @Test(description = "TC-OH-49 Password with surrounding spaces is rejected")
+    public void passwordWithWhitespaceRejected() {
+        LoginPage login = new LoginPage(driver).open();
+        // Passwords are not trimmed: padded admin123 is a different password.
+        login.login("Admin", " admin123 ");
+        Assert.assertEquals(login.alertText(), "Invalid credentials");
+        Assert.assertTrue(driver.getCurrentUrl().contains("/auth/login"),
+                "Padded password should stay on the login page");
     }
 }

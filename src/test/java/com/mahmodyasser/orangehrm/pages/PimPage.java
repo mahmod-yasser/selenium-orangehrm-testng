@@ -81,6 +81,31 @@ public class PimPage extends BasePage {
                 && visible(By.cssSelector("input[placeholder='Last Name']")).isDisplayed();
     }
 
+    /** Cancels the Add Employee form and returns to the employee list. */
+    public PimPage cancelAddEmployee() {
+        clickButton("Cancel");
+        headingPresent("Employee Information");
+        recordsText();
+        return this;
+    }
+
+    /**
+     * Turns on the "Create Login Details" toggle on the Add Employee form.
+     * The revealed credential fields are only inspected, never saved.
+     */
+    public void enableCreateLoginDetails() {
+        WebElement toggle = clickable(
+                By.xpath("//span[normalize-space()='Create Login Details']"));
+        scrollTo(toggle);
+        toggle.click();
+    }
+
+    public boolean loginDetailsFieldsPresent() {
+        return labelPresent("Username")
+                && labelPresent("Password")
+                && labelPresent("Confirm Password");
+    }
+
     /** Saves the (empty) Add Employee form to trigger required-field validation. */
     public void saveAddForm() {
         clickButton("Save");

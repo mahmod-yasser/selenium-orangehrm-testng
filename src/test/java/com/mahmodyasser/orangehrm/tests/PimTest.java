@@ -6,8 +6,10 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * PIM module: employee list, search by Id/name, Add Employee validation.
- * Cases TC-OH-33 to TC-OH-36 in TEST_CASES.md. Search terms are read from
+ * PIM module: employee list, search by Id/name (including an unknown Id),
+ * Add Employee validation/cancel and its Create Login Details toggle.
+ * Cases TC-OH-33 to TC-OH-36 and TC-OH-58 to TC-OH-60 in TEST_CASES.md.
+ * Search terms are read from
  * the list itself (shared demo data), and no employee is ever created.
  */
 public class PimTest extends BaseTest {
@@ -60,5 +62,37 @@ public class PimTest extends BaseTest {
                 "Empty Add Employee form should flag First and Last Name as Required");
         Assert.assertTrue(driver.getCurrentUrl().contains("/pim/addEmployee"),
                 "Invalid form should stay on the Add Employee page");
+    }
+
+    @Test(description = "TC-OH-58 Cancel on Add Employee returns to the employee list")
+    public void addEmployeeCancel() {
+        loginAsAdmin();
+        PimPage pim = new PimPage(driver).open().openAddEmployee();
+        Assert.assertTrue(driver.getCurrentUrl().contains("/pim/addEmployee"),
+                "Add Employee URL expected, got: " + driver.getCurrentUrl());
+        pim.cancelAddEmployee();
+        Assert.assertTrue(driver.getCurrentUrl().contains("/pim/viewEmployeeList"),
+                "Cancel should return to the employee list");
+        Assert.assertTrue(pim.headingPresent("Employee Information"),
+                "Employee Information heading should be shown again");
+    }
+
+    @Test(description = "TC-OH-59 Search by unknown Employee Id shows No Records Found")
+    public void searchByUnknownEmployeeId() {
+        loginAsAdmin();
+        PimPage pim = new PimPage(driver).open();
+        pim.searchById("NOPE-999999");
+        Assert.assertTrue(pim.recordsText().contains("No Records Found"),
+                "Unknown Employee Id should return no records, got: " + pim.recordsText());
+    }
+
+    @Test(description = "TC-OH-60 Create Login Details toggle reveals credential fields")
+    public void createLoginDetailsToggle() {
+        loginAsAdmin();
+        PimPage pim = new PimPage(driver).open().openAddEmployee();
+        pim.enableCreateLoginDetails();
+        Assert.assertTrue(pim.loginDetailsFieldsPresent(),
+                "Username / Password / Confirm Password should appear");
+        // Form is abandoned unsaved: no employee or login is created.
     }
 }

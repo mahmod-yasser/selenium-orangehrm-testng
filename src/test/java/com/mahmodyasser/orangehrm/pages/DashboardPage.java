@@ -16,6 +16,14 @@ public class DashboardPage extends BasePage {
         return driver.getCurrentUrl().contains("/dashboard");
     }
 
+    /** Clicks a Quick Launch shortcut by its title, e.g. "Apply Leave". */
+    public void clickQuickLaunch(String title) {
+        WebElement shortcut = clickable(
+                By.xpath("//button[@title='" + title + "']"));
+        scrollTo(shortcut);
+        shortcut.click();
+    }
+
     /** True when the widget titled {@code title} is rendered (scrolled into view). */
     public boolean widgetVisible(String title) {
         WebElement widget = visible(By.xpath("//p[normalize-space()='" + title + "']"));

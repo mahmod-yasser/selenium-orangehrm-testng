@@ -3,7 +3,6 @@ package com.mahmodyasser.orangehrm.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.util.List;
 
@@ -24,10 +23,6 @@ public class NavPage extends BasePage {
                         + "//span[normalize-space()='" + module + "']"));
         scrollTo(item);
         item.click();
-    }
-
-    public void waitUrlContains(String part) {
-        wait.until(ExpectedConditions.urlContains(part));
     }
 
     /** Names of the side-menu items currently visible (after menu search filtering). */
@@ -51,11 +46,43 @@ public class NavPage extends BasePage {
     /**
      * Maintenance is password-gated: opening it asks for the admin password
      * before showing purge/archive tools. Returns true when that prompt shows.
-     * The password is deliberately never entered in tests.
+     * The correct password is deliberately never entered in tests, so the
+     * module is never unlocked.
      */
     public boolean maintenancePasswordPromptVisible() {
         goToModule("Maintenance");
         return visible(By.cssSelector("input[type='password']")).isDisplayed();
+    }
+
+    /**
+     * Submits a password on the Maintenance access prompt. Tests only ever
+     * submit a wrong password, then verify the prompt is still shown (the
+     * purge/archive tools stay locked and untouched).
+     */
+    public void submitMaintenancePassword(String password) {
+        visible(By.cssSelector("input[type='password']")).sendKeys(password);
+        clickButton("Confirm");
+    }
+
+    /** True while the Administrator Access password prompt is still shown. */
+    public boolean maintenancePromptStillShown() {
+        return headingPresent("Administrator Access")
+                && visible(By.cssSelector("input[type='password']")).isDisplayed();
+    }
+
+    /** Clicks the side-menu chevron that collapses/expands the menu. */
+    public void toggleSideMenu() {
+        clickable(By.cssSelector(".oxd-main-menu-button")).click();
+    }
+
+    /** Waits until the collapsed menu hides its item labels. */
+    public void waitSideMenuCollapsed() {
+        wait.until(d -> visibleMenuNames().isEmpty());
+    }
+
+    /** Waits until the expanded menu shows the {@code module} label again. */
+    public void waitSideMenuExpanded(String module) {
+        wait.until(d -> visibleMenuNames().contains(module));
     }
 
     public void openUserMenu() {

@@ -35,6 +35,11 @@ public class DirectoryPage extends BasePage {
         visible(By.cssSelector(".orangehrm-directory-card"));
     }
 
+    /** Options of the Job Title filter dropdown, read from the live demo. */
+    public List<String> jobTitleOptions() {
+        return dropdownOptions("Job Title");
+    }
+
     public List<String> cardNames() {
         return driver.findElements(By.cssSelector(".orangehrm-directory-card-header"))
                 .stream().map(WebElement::getText).map(String::trim).toList();

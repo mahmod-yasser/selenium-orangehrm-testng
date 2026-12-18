@@ -3,7 +3,9 @@ package com.mahmodyasser.orangehrm.pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
-/** Admin module: System Users search (username / user role / reset). */
+import java.util.List;
+
+/** Admin module: System Users search, filter dropdowns, Job Titles / Work Shifts. */
 public class AdminPage extends BasePage {
 
     public AdminPage(WebDriver driver) {
@@ -39,6 +41,32 @@ public class AdminPage extends BasePage {
     public void clickReset() {
         clickButton("Reset");
         wait.until(d -> usernameValue().isEmpty());
+    }
+
+    /** Options of the User Role filter dropdown (Admin / ESS). */
+    public List<String> userRoleOptions() {
+        return dropdownOptions("User Role");
+    }
+
+    /** Options of the Status filter dropdown (Enabled / Disabled). */
+    public List<String> statusOptions() {
+        return dropdownOptions("Status");
+    }
+
+    /** Job &gt; Job Titles list page. */
+    public AdminPage openJobTitles() {
+        clickTopbarItem("Job", "Job Titles");
+        headingPresent("Job Titles");
+        recordsText();
+        return this;
+    }
+
+    /** Job &gt; Work Shifts list page. */
+    public AdminPage openWorkShifts() {
+        clickTopbarItem("Job", "Work Shifts");
+        headingPresent("Work Shifts");
+        recordsText();
+        return this;
     }
 
     public String usernameValue() {

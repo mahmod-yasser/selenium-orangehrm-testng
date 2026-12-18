@@ -30,6 +30,20 @@ public class MyInfoPage extends BasePage {
                 && visible(By.name("lastName")).isDisplayed();
     }
 
+    /** Contact Details tab of My Info (address / phone / email fields). */
+    public MyInfoPage openContactDetails() {
+        clickable(By.xpath("//a[normalize-space()='Contact Details']")).click();
+        headingPresent("Contact Details");
+        return this;
+    }
+
+    public boolean contactDetailsFieldsPresent() {
+        return labelPresent("Street 1")
+                && labelPresent("City")
+                && labelPresent("Country")
+                && labelPresent("Work Email");
+    }
+
     public String firstName() {
         return visible(By.name("firstName")).getAttribute("value");
     }
@@ -46,10 +60,15 @@ public class MyInfoPage extends BasePage {
      * the toast text, waiting for the toast to clear so a second save can be
      * observed independently.
      */
-    public String saveAndGetToast() {
+    /** Clicks the first Save button (Personal Details) without waiting for a toast. */
+    public void savePersonalDetails() {
         WebElement save = clickable(By.xpath("(//button[normalize-space()='Save'])[1]"));
         scrollTo(save);
         save.click();
+    }
+
+    public String saveAndGetToast() {
+        savePersonalDetails();
         String toast = toastText();
         try {
             new WebDriverWait(driver, Duration.ofSeconds(8)).until(

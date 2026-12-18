@@ -9,6 +9,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Shared helpers for all Page Objects. The OrangeHRM demo is a shared public
@@ -46,6 +47,11 @@ public abstract class BasePage {
 
     public boolean buttonPresent(String text) {
         return !driver.findElements(By.xpath("//button[normalize-space()='" + text + "']")).isEmpty();
+    }
+
+    /** Waits until the current URL contains {@code part}. */
+    public void waitUrlContains(String part) {
+        wait.until(ExpectedConditions.urlContains(part));
     }
 
     /** Topbar breadcrumb heading, e.g. "Dashboard", "PIM", "Admin". */
@@ -92,6 +98,47 @@ public abstract class BasePage {
                 + "//div[contains(@class,'oxd-select-text')]")).click();
         clickable(By.xpath("//div[contains(@class,'oxd-select-dropdown')]"
                 + "//span[normalize-space()='" + option + "']")).click();
+    }
+
+    /**
+     * Opens the OrangeHRM dropdown labelled {@code label} and returns its
+     * option texts (including the "-- Select --" placeholder). The dropdown
+     * is left open; callers assert on the options only.
+     */
+    public List<String> dropdownOptions(String label) {
+        clickable(By.xpath("//label[normalize-space()='" + label + "']"
+                + "/ancestor::div[contains(@class,'oxd-input-group')]"
+                + "//div[contains(@class,'oxd-select-text')]")).click();
+        visible(By.cssSelector(".oxd-select-dropdown .oxd-select-option"));
+        return driver.findElements(
+                        By.cssSelector(".oxd-select-dropdown .oxd-select-option"))
+                .stream().map(e -> e.getText().trim()).filter(t -> !t.isEmpty())
+                .toList();
+    }
+
+    /** Clicks a module topbar tab by its exact text, e.g. "Apply", "Submit Claim". */
+    protected void clickTopbarTab(String tab) {
+        WebElement item = clickable(By.xpath(
+                "//*[contains(@class,'oxd-topbar-body-nav-tab-item')]"
+                        + "[normalize-space()='" + tab + "']"));
+        scrollTo(item);
+        item.click();
+    }
+
+    /**
+     * Opens a module topbar dropdown tab (e.g. "Job", "Configure") and clicks
+     * one of its items (e.g. "Job Titles", "KPIs").
+     */
+    protected void clickTopbarItem(String tab, String item) {
+        clickTopbarTab(tab);
+        clickable(By.xpath("//a[contains(@class,'oxd-topbar-body-nav-tab-link')]"
+                + "[normalize-space()='" + item + "']")).click();
+    }
+
+    /** True when the button with exact text {@code text} exists and is enabled. */
+    public boolean buttonEnabled(String text) {
+        return visible(By.xpath("//button[normalize-space()='" + text + "']"))
+                .isEnabled();
     }
 
     /** Types into an autocomplete field and picks the first hint containing {@code text}. */

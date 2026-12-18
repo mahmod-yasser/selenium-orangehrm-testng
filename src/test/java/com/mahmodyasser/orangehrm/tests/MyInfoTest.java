@@ -6,7 +6,8 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * My Info module: Personal Details. Cases TC-OH-37 and TC-OH-38 in
+ * My Info module: Personal Details, Contact Details tab and required-field
+ * validation. Cases TC-OH-37, TC-OH-38, TC-OH-61 and TC-OH-62 in
  * TEST_CASES.md. The edit test changes the first name and immediately
  * reverts it, leaving the shared demo data as it was found.
  */
@@ -43,5 +44,36 @@ public class MyInfoTest extends BaseTest {
                 "Revert should confirm update, got: " + revertToast);
         Assert.assertEquals(myInfo.firstName(), original,
                 "First name should be back to its original value");
+    }
+
+    @Test(description = "TC-OH-61 Contact Details tab shows address and email fields")
+    public void contactDetailsTab() {
+        loginAsAdmin();
+        MyInfoPage myInfo = new MyInfoPage(driver).open().openContactDetails();
+        Assert.assertTrue(myInfo.headingPresent("Contact Details"),
+                "Contact Details heading should be visible");
+        Assert.assertTrue(myInfo.contactDetailsFieldsPresent(),
+                "Street 1 / City / Country / Work Email fields should be present");
+    }
+
+    @Test(description = "TC-OH-62 Clearing first name and saving shows 'Required'")
+    public void clearFirstNameValidation() {
+        loginAsAdmin();
+        MyInfoPage myInfo = new MyInfoPage(driver).open();
+        String original = myInfo.firstName();
+        Assert.assertFalse(original.isBlank(), "Original first name should exist");
+
+        myInfo.setFirstName("");
+        myInfo.savePersonalDetails();
+        int required = myInfo.requiredCount();
+
+        // Restore the field value before asserting. The invalid save was
+        // rejected by validation, so the stored name was never changed.
+        myInfo.setFirstName(original);
+
+        Assert.assertTrue(required >= 1,
+                "Empty first name should be flagged Required");
+        Assert.assertEquals(myInfo.firstName(), original,
+                "First name field should hold its original value again");
     }
 }

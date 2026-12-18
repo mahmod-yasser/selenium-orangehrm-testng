@@ -10,8 +10,9 @@ import java.util.List;
 
 /**
  * Side-menu navigation to every module, the password-gated Maintenance
- * prompt, and the side-menu search filter. Cases TC-OH-17 to TC-OH-29 in
- * TEST_CASES.md (13 executions: 11 data-driven rows + 2 plain tests).
+ * prompt (including a wrong-password attempt), the side-menu search filter
+ * and menu collapse/expand. Cases TC-OH-17 to TC-OH-29 and TC-OH-51 to
+ * TC-OH-52 in TEST_CASES.md (15 executions: 11 data-driven rows + 4 plain).
  * Assertions check URL/header structure only; demo data itself is shared.
  */
 public class NavigationTest extends BaseTest {
@@ -73,5 +74,34 @@ public class NavigationTest extends BaseTest {
                 "Filtered menu should still show PIM, got " + visible);
         Assert.assertFalse(visible.contains("Admin"),
                 "Filtered menu should hide Admin, got " + visible);
+    }
+
+    @Test(description = "TC-OH-51 Side menu collapses and expands again")
+    public void sideMenuCollapseExpand() {
+        loginAsAdmin();
+        NavPage nav = new NavPage(driver);
+        Assert.assertTrue(nav.visibleMenuNames().contains("Admin"),
+                "Expanded menu should show module labels");
+        nav.toggleSideMenu();
+        nav.waitSideMenuCollapsed();
+        Assert.assertTrue(nav.visibleMenuNames().isEmpty(),
+                "Collapsed menu should hide module labels");
+        nav.toggleSideMenu();
+        nav.waitSideMenuExpanded("Admin");
+        Assert.assertTrue(nav.visibleMenuNames().contains("Admin"),
+                "Re-expanded menu should show module labels again");
+    }
+
+    @Test(description = "TC-OH-52 Maintenance rejects a wrong admin password")
+    public void maintenanceWrongPassword() {
+        loginAsAdmin();
+        NavPage nav = new NavPage(driver);
+        Assert.assertTrue(nav.maintenancePasswordPromptVisible(),
+                "Maintenance should prompt for the admin password");
+        // Wrong password only: the module is never unlocked and its
+        // purge/archive tools are never reached.
+        nav.submitMaintenancePassword("wrong-password-123");
+        Assert.assertTrue(nav.maintenancePromptStillShown(),
+                "Wrong password should keep the Administrator Access prompt");
     }
 }

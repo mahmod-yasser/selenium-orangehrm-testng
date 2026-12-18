@@ -3,37 +3,50 @@
 UI automation practice project against the public
 [OrangeHRM demo](https://opensource-demo.orangehrmlive.com/) (Admin / admin123).
 
-## What it covers — 48 test executions
+## What it covers — 74 test executions
 
-29 `@Test` methods, 4 of them data-driven (48 executions total). Every case is
-listed in [TEST_CASES.md](TEST_CASES.md) as TC-OH-01…TC-OH-48.
+55 `@Test` methods, 4 of them data-driven (74 executions total). Every case is
+listed in [TEST_CASES.md](TEST_CASES.md) as TC-OH-01…TC-OH-74.
 
-- **Login & forgot password (10)** — valid login; invalid matrix (wrong
-  password, wrong username, password case-sensitivity); empty-field validation
-  (both / username only / password only); Reset Password page, its empty-form
-  validation, and Cancel.
-- **Dashboard widgets (6)** — Time at Work, My Actions, Quick Launch, Buzz
-  Latest Posts, Employees on Leave Today, Employee Distribution by Sub Unit.
-- **Side-menu navigation (13)** — data-driven to Admin, PIM, Leave, Time,
+- **Login & forgot password (11)** — valid login; invalid matrix (wrong
+  password, wrong username, password case-sensitivity, password padded with
+  spaces); empty-field validation (both / username only / password only);
+  Reset Password page, its empty-form validation, and Cancel.
+- **Dashboard (7)** — widgets: Time at Work, My Actions, Quick Launch, Buzz
+  Latest Posts, Employees on Leave Today, Employee Distribution by Sub Unit;
+  plus the Quick Launch "Apply Leave" shortcut opening the Apply Leave form.
+- **Side-menu navigation (15)** — data-driven to Admin, PIM, Leave, Time,
   Recruitment, My Info, Performance, Dashboard, Directory, Claim and Buzz
-  (URL + breadcrumb/heading asserted), the password-gated Maintenance prompt,
-  and the side-menu search filter.
-- **Admin (3)** — System Users search by username and by User Role, Reset.
-- **PIM (4)** — employee list structure, search by Employee Id and by name
-  (search terms read from the list itself), Add Employee required-field
-  validation (no record is created).
-- **My Info (2)** — Personal Details fields; edit first name, save, revert.
-- **Module pages (6)** — Leave List filters, Time timesheet search,
-  Recruitment Candidates/Vacancies tabs, Directory name search, Buzz feed.
+  (URL + breadcrumb/heading asserted), the password-gated Maintenance prompt
+  (including a wrong-password attempt that stays locked), the side-menu
+  search filter, and menu collapse/expand.
+- **Admin (8)** — System Users search by username and by User Role, Reset,
+  unknown-username search, User Role (Admin/ESS) and Status
+  (Enabled/Disabled) dropdown options, Job Titles and Work Shifts pages.
+- **PIM (7)** — employee list structure, search by Employee Id and by name
+  (search terms read from the list itself), unknown-Id search, Add Employee
+  required-field validation, Cancel, and the Create Login Details toggle
+  (no record is created).
+- **My Info (4)** — Personal Details fields; edit first name, save, revert;
+  Contact Details tab; clearing the first name flags "Required" (value
+  restored, stored name unchanged).
+- **Module pages (18)** — Leave List filters, Apply/Assign Leave forms and
+  empty-Apply validation, Time timesheet search and Punch In/Out page
+  (never punched), Recruitment Candidates/Vacancies tabs, candidate filters
+  and Add Candidate validation, Performance Manage Reviews and KPIs, Claim
+  Submit form and its empty-form validation, Directory name search and Job
+  Title dropdown options, Buzz feed and composer typing (never posted).
 - **User dropdown (4)** — About dialog, Support page, Change Password
   validation (password never changed), Logout.
 
 The demo is a shared public instance whose data changes as other visitors use
 it, so assertions target structure, headers and presence rather than exact
 record counts or names (only the built-in `Admin` account is asserted by
-name). Tests avoid mutating shared data: Maintenance is never unlocked, no
-employee is created, and the one edit (My Info first name) is reverted in the
-same test.
+name). Tests avoid mutating shared data: Maintenance is never unlocked (only
+a wrong password is tried), no employee/candidate/leave/claim record is
+created (forms are only validated empty, cancelled or abandoned), the punch
+button and Buzz Post are never clicked, and the one edit (My Info first
+name) is reverted in the same test.
 
 ## Structure
 
@@ -44,7 +57,8 @@ Page Object Model under `src/test/java/com/mahmodyasser/orangehrm/`:
 - `pages/` — `BasePage` (shared waits/locators), `LoginPage`,
   `ForgotPasswordPage`, `DashboardPage`, `NavPage` (side menu + user
   dropdown), `AdminPage`, `PimPage`, `MyInfoPage`, `LeavePage`, `TimePage`,
-  `RecruitmentPage`, `DirectoryPage`, `BuzzPage`.
+  `RecruitmentPage`, `PerformancePage`, `ClaimPage`, `DirectoryPage`,
+  `BuzzPage`.
 - `tests/` — one class per area: `LoginTest`, `DashboardTest`,
   `NavigationTest`, `AdminTest`, `PimTest`, `MyInfoTest`, `ModulePagesTest`,
   `UserMenuTest` (wired in `testng.xml`).
@@ -57,7 +71,7 @@ Selenium Manager resolves ChromeDriver automatically.
 ## Run
 
 ```bash
-mvn test                      # headless Chrome, all 48 executions
+mvn test                      # headless Chrome, all 74 executions
 mvn test -Dheadless=false     # watch it run
 ```
 

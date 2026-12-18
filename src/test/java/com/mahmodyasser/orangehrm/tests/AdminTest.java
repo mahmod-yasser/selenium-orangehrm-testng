@@ -5,8 +5,11 @@ import com.mahmodyasser.orangehrm.pages.AdminPage;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.util.List;
+
 /**
- * Admin module: System Users search. Cases TC-OH-30 to TC-OH-32 in
+ * Admin module: System Users search and filter dropdowns, Job Titles and
+ * Work Shifts. Cases TC-OH-30 to TC-OH-32 and TC-OH-53 to TC-OH-57 in
  * TEST_CASES.md. Only the built-in Admin account is asserted by name; the
  * rest of the shared demo data is not assumed.
  */
@@ -43,5 +46,58 @@ public class AdminTest extends BaseTest {
         admin.clickReset();
         Assert.assertEquals(admin.usernameValue(), "",
                 "Reset should clear the username field");
+    }
+
+    @Test(description = "TC-OH-53 User Role filter offers Admin and ESS")
+    public void userRoleDropdownOptions() {
+        loginAsAdmin();
+        AdminPage admin = new AdminPage(driver).open();
+        List<String> options = admin.userRoleOptions();
+        Assert.assertTrue(options.contains("Admin") && options.contains("ESS"),
+                "User Role options should include Admin and ESS, got " + options);
+    }
+
+    @Test(description = "TC-OH-54 Status filter offers Enabled and Disabled")
+    public void statusDropdownOptions() {
+        loginAsAdmin();
+        AdminPage admin = new AdminPage(driver).open();
+        List<String> options = admin.statusOptions();
+        Assert.assertTrue(options.contains("Enabled") && options.contains("Disabled"),
+                "Status options should include Enabled and Disabled, got " + options);
+    }
+
+    @Test(description = "TC-OH-55 Search by unknown username shows No Records Found")
+    public void searchByUnknownUsername() {
+        loginAsAdmin();
+        AdminPage admin = new AdminPage(driver).open();
+        admin.searchByUsername("NoSuchUser123XYZ");
+        Assert.assertTrue(admin.recordsText().contains("No Records Found"),
+                "Unknown username should return no records, got: " + admin.recordsText());
+    }
+
+    @Test(description = "TC-OH-56 Job Titles page loads with records and Add")
+    public void jobTitlesPage() {
+        loginAsAdmin();
+        AdminPage admin = new AdminPage(driver).open().openJobTitles();
+        Assert.assertTrue(driver.getCurrentUrl().contains("/admin/viewJobTitleList"),
+                "Job Titles URL expected, got: " + driver.getCurrentUrl());
+        Assert.assertTrue(admin.recordsText().contains("Records Found")
+                        || admin.recordsText().contains("Record Found"),
+                "Job Titles records line should be shown");
+        Assert.assertTrue(admin.buttonPresent("Add"),
+                "Job Titles page should offer an Add button");
+    }
+
+    @Test(description = "TC-OH-57 Work Shifts page loads with records and Add")
+    public void workShiftsPage() {
+        loginAsAdmin();
+        AdminPage admin = new AdminPage(driver).open().openWorkShifts();
+        Assert.assertTrue(driver.getCurrentUrl().contains("/admin/workShift"),
+                "Work Shifts URL expected, got: " + driver.getCurrentUrl());
+        Assert.assertTrue(admin.recordsText().contains("Records Found")
+                        || admin.recordsText().contains("Record Found"),
+                "Work Shifts records line should be shown");
+        Assert.assertTrue(admin.buttonPresent("Add"),
+                "Work Shifts page should offer an Add button");
     }
 }
