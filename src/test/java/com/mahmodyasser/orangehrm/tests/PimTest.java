@@ -1,0 +1,64 @@
+package com.mahmodyasser.orangehrm.tests;
+
+import com.mahmodyasser.orangehrm.base.BaseTest;
+import com.mahmodyasser.orangehrm.pages.PimPage;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+/**
+ * PIM module: employee list, search by Id/name, Add Employee validation.
+ * Cases TC-OH-33 to TC-OH-36 in TEST_CASES.md. Search terms are read from
+ * the list itself (shared demo data), and no employee is ever created.
+ */
+public class PimTest extends BaseTest {
+
+    @Test(description = "TC-OH-33 PIM employee list loads with table and records")
+    public void employeeListLoads() {
+        loginAsAdmin();
+        PimPage pim = new PimPage(driver).open();
+        Assert.assertEquals(pim.breadcrumb(), "PIM");
+        Assert.assertTrue(pim.recordsText().contains("Records Found")
+                        || pim.recordsText().contains("Record Found"),
+                "Records line should be shown, got: " + pim.recordsText());
+        String headers = pim.tableHeadersText();
+        Assert.assertTrue(headers.contains("First") && headers.contains("Last Name"),
+                "Employee table headers should be present, got: " + headers);
+    }
+
+    @Test(description = "TC-OH-34 PIM search by Employee Id finds that employee")
+    public void searchByEmployeeId() {
+        loginAsAdmin();
+        PimPage pim = new PimPage(driver).open();
+        String employeeId = pim.firstEmployeeId();
+        pim.searchById(employeeId);
+        Assert.assertFalse(pim.recordsText().contains("No Records Found"),
+                "Searching an existing Id should return a record");
+        Assert.assertTrue(pim.tableText().contains(employeeId),
+                "Results should include employee Id " + employeeId);
+    }
+
+    @Test(description = "TC-OH-35 PIM search by Employee Name finds that employee")
+    public void searchByEmployeeName() {
+        loginAsAdmin();
+        PimPage pim = new PimPage(driver).open();
+        String firstName = pim.firstEmployeeFirstName();
+        pim.searchByName(firstName);
+        Assert.assertFalse(pim.recordsText().contains("No Records Found"),
+                "Searching an existing name should return a record");
+        Assert.assertTrue(pim.tableText().contains(firstName),
+                "Results should include " + firstName);
+    }
+
+    @Test(description = "TC-OH-36 Add Employee with empty form shows 'Required' validation")
+    public void addEmployeeRequiredValidation() {
+        loginAsAdmin();
+        PimPage pim = new PimPage(driver).open().openAddEmployee();
+        Assert.assertTrue(pim.addFormFieldsPresent(),
+                "First Name and Last Name fields should be present");
+        pim.saveAddForm();
+        Assert.assertTrue(pim.requiredCount() >= 2,
+                "Empty Add Employee form should flag First and Last Name as Required");
+        Assert.assertTrue(driver.getCurrentUrl().contains("/pim/addEmployee"),
+                "Invalid form should stay on the Add Employee page");
+    }
+}

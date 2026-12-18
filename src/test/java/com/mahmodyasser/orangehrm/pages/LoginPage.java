@@ -1,14 +1,41 @@
 package com.mahmodyasser.orangehrm.pages;
-import org.openqa.selenium.*;
-import org.openqa.selenium.support.ui.*;
-public class LoginPage {
-    private final WebDriver driver; private final WebDriverWait wait;
-    public LoginPage(WebDriver d){driver=d;wait=new WebDriverWait(d,java.time.Duration.ofSeconds(25));}
-    public LoginPage open(){driver.get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");return this;}
-    public void login(String u,String p){
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("username"))).sendKeys(u);
-        driver.findElement(By.name("password")).sendKeys(p);
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+/** OrangeHRM demo login page (public demo credentials: Admin / admin123). */
+public class LoginPage extends BasePage {
+    public static final String URL =
+            "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login";
+
+    public LoginPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public LoginPage open() {
+        driver.get(URL);
+        visible(By.name("username"));
+        return this;
+    }
+
+    public void login(String username, String password) {
+        visible(By.name("username")).sendKeys(username);
+        driver.findElement(By.name("password")).sendKeys(password);
         driver.findElement(By.cssSelector("button[type='submit']")).click();
     }
-    public String alertText(){return wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".oxd-alert-content-text"))).getText();}
+
+    /** Error banner text, e.g. "Invalid credentials". */
+    public String alertText() {
+        return visible(By.cssSelector(".oxd-alert-content-text")).getText().trim();
+    }
+
+    public boolean isLoaded() {
+        return visible(By.name("username")).isDisplayed()
+                && driver.findElement(By.name("password")).isDisplayed();
+    }
+
+    public ForgotPasswordPage clickForgotPassword() {
+        clickable(By.cssSelector(".orangehrm-login-forgot-header")).click();
+        return new ForgotPasswordPage(driver);
+    }
 }

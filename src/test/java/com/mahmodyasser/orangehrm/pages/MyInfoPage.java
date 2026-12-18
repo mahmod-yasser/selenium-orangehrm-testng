@@ -1,0 +1,63 @@
+package com.mahmodyasser.orangehrm.pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+
+/** My Info module: Personal Details of the logged-in (Admin) employee. */
+public class MyInfoPage extends BasePage {
+
+    public MyInfoPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public MyInfoPage open() {
+        new NavPage(driver).goToModule("My Info");
+        headingPresent("Personal Details");
+        visible(By.name("firstName"));
+        return this;
+    }
+
+    public boolean personalDetailsFieldsPresent() {
+        return labelPresent("Employee Full Name")
+                && labelPresent("Employee Id")
+                && visible(By.name("firstName")).isDisplayed()
+                && visible(By.name("lastName")).isDisplayed();
+    }
+
+    public String firstName() {
+        return visible(By.name("firstName")).getAttribute("value");
+    }
+
+    public void setFirstName(String value) {
+        WebElement input = visible(By.name("firstName"));
+        scrollTo(input);
+        input.clear();
+        input.sendKeys(value);
+    }
+
+    /**
+     * Saves Personal Details (the first Save button on the page) and returns
+     * the toast text, waiting for the toast to clear so a second save can be
+     * observed independently.
+     */
+    public String saveAndGetToast() {
+        WebElement save = clickable(By.xpath("(//button[normalize-space()='Save'])[1]"));
+        scrollTo(save);
+        save.click();
+        String toast = toastText();
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(8)).until(
+                    ExpectedConditions.invisibilityOfElementLocated(
+                            By.cssSelector(".oxd-toast-content-text")));
+        } catch (TimeoutException ignored) {
+            // Toast still visible; its text is the same success message either way.
+        }
+        return toast;
+    }
+}
