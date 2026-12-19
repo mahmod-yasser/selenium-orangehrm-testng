@@ -148,15 +148,8 @@ public class NavPage extends BasePage {
     /** Opens the user dropdown and clicks an item, e.g. "About", "Logout". */
     public void clickUserMenuItem(String item) {
         openUserMenu();
-        WebElement link = clickable(By.xpath(
+        robustClick(By.xpath(
                 "//a[contains(@class,'oxd-userdropdown-link')]"
                         + "[normalize-space()='" + item + "']"));
-        scrollTo(link);
-        try {
-            link.click();
-        } catch (RuntimeException e) {
-            ((org.openqa.selenium.JavascriptExecutor) driver)
-                    .executeScript("arguments[0].click();", link);
-        }
     }
 }

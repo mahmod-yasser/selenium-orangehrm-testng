@@ -1,7 +1,9 @@
 package com.mahmodyasser.orangehrm.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementNotInteractableException;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -39,25 +41,51 @@ public abstract class BasePage {
                 "arguments[0].scrollIntoView({block:'center'});", element);
     }
 
-    /** Clicks a button/link whose exact visible text is {@code text}. */
-    protected void clickButton(String text) {
-        By by = By.xpath("//button[normalize-space()='" + text + "']");
+    /**
+     * Clicks with a real WebDriver click first: re-locate, scroll into view
+     * and retry on stale/intercepted/not-interactable, so genuine overlay or
+     * visibility problems surface instead of being masked. A JavaScript click
+     * is only a last resort after those normal attempts have failed (the
+     * OrangeHRM demo occasionally leaves a fading overlay/toast over an
+     * otherwise usable control); it is never the first thing tried, and
+     * every use of the fallback is logged so it cannot hide silently.
+     */
+    protected void robustClick(By by) {
+        RuntimeException lastFailure = null;
         for (int attempt = 0; attempt < 3; attempt++) {
             try {
-                WebElement button = clickable(by);
-                scrollTo(button);
-                button.click();
+                WebElement element = clickable(by);
+                scrollTo(element);
+                element.click();
                 return;
-            } catch (org.openqa.selenium.StaleElementReferenceException e) {
-                // Page re-rendered between locating and clicking; re-locate.
-            } catch (RuntimeException e) {
-                WebElement button = clickable(by);
-                ((JavascriptExecutor) driver)
-                        .executeScript("arguments[0].click();", button);
-                return;
+            } catch (StaleElementReferenceException
+                     // ElementClickInterceptedException is a subclass of
+                     // ElementNotInteractableException, so it is covered here.
+                     | ElementNotInteractableException e) {
+                // Re-rendered, covered or not yet interactable: re-locate,
+                // scroll and try a normal click again.
+                lastFailure = e;
             }
         }
-        clickable(by).click();
+        System.err.println("[robustClick] JS click fallback for " + by
+                + " after normal clicks failed: " + lastFailure);
+        try {
+            WebElement element = clickable(by);
+            scrollTo(element);
+            // Last resort only (see above): normal clicks already failed.
+            ((JavascriptExecutor) driver)
+                    .executeScript("arguments[0].click();", element);
+        } catch (RuntimeException e) {
+            if (lastFailure != null) {
+                e.addSuppressed(lastFailure);
+            }
+            throw e;
+        }
+    }
+
+    /** Clicks a button whose exact visible text is {@code text}. */
+    protected void clickButton(String text) {
+        robustClick(By.xpath("//button[normalize-space()='" + text + "']"));
     }
 
     public boolean buttonPresent(String text) {

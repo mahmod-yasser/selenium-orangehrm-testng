@@ -63,15 +63,7 @@ public class PimPage extends BasePage {
             input.click();
             input.clear();
             input.sendKeys(employeeId);
-            WebElement search = clickable(
-                    org.openqa.selenium.By.xpath("//button[normalize-space()='Search']"));
-            scrollTo(search);
-            try {
-                search.click();
-            } catch (RuntimeException e) {
-                ((org.openqa.selenium.JavascriptExecutor) driver)
-                        .executeScript("arguments[0].click();", search);
-            }
+            robustClick(By.xpath("//button[normalize-space()='Search']"));
             waitRecordsChanged(before);
             if (!recordsText().equals(before)) {
                 return;
@@ -122,14 +114,7 @@ public class PimPage extends BasePage {
      */
     public void enableCreateLoginDetails() {
         // The clickable control is the switch itself, not its text label.
-        WebElement toggle = visible(By.cssSelector("span.oxd-switch-input"));
-        scrollTo(toggle);
-        try {
-            toggle.click();
-        } catch (RuntimeException e) {
-            ((org.openqa.selenium.JavascriptExecutor) driver)
-                    .executeScript("arguments[0].click();", toggle);
-        }
+        robustClick(By.cssSelector("span.oxd-switch-input"));
         inputByLabel("Username"); // credential fields revealed
     }
 

@@ -81,16 +81,9 @@ public class LeavePage extends BasePage {
 
     /** Submits the empty Apply form to trigger validation only; no leave is requested. */
     public void submitEmptyApplyLeave() {
-        org.openqa.selenium.By by =
-                org.openqa.selenium.By.xpath(
-                        "//button[contains(normalize-space(),'Apply')]"
-                                + " | //button[@type='submit']");
-        org.openqa.selenium.WebElement button = wait.until(
-                org.openqa.selenium.support.ui.ExpectedConditions
-                        .presenceOfElementLocated(by));
-        scrollTo(button);
-        ((org.openqa.selenium.JavascriptExecutor) driver)
-                .executeScript("arguments[0].click();", button);
+        robustClick(By.xpath(
+                "//form//button[normalize-space()='Apply']"
+                        + " | //form//button[@type='submit']"));
     }
 
     /** Assign Leave tab: form for assigning leave to an employee. */
