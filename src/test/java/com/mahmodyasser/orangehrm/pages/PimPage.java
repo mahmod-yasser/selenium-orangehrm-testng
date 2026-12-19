@@ -56,8 +56,10 @@ public class PimPage extends BasePage {
         for (List<WebElement> cells : rows()) {
             if (cells.size() > 3 && !cells.get(2).getText().isBlank()
                     && !cells.get(3).getText().isBlank()) {
-                return (cells.get(2).getText().trim() + " "
-                        + cells.get(3).getText().trim()).replaceAll("\\s+", " ");
+                // First token + last name only: typing the middle name too
+                // can make the autocomplete search return no suggestions.
+                return cells.get(2).getText().trim().split("\\s+")[0] + " "
+                        + cells.get(3).getText().trim();
             }
         }
         throw new IllegalStateException("No named employee in the PIM list");
