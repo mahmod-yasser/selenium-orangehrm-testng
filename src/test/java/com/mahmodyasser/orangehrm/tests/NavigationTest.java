@@ -101,6 +101,15 @@ public class NavigationTest extends BaseTest {
         // Wrong password only: the module is never unlocked and its
         // purge/archive tools are never reached.
         nav.submitMaintenancePassword("wrong-password-123");
+        // Wait for the rejection itself first: asserting only that the prompt
+        // is still there could pass before the page has even reacted.
+        String error = nav.waitMaintenanceErrorText();
+        String lower = error.toLowerCase();
+        Assert.assertTrue(lower.contains("invalid")
+                        || lower.contains("incorrect")
+                        || lower.contains("wrong"),
+                "Wrong password should show an invalid-credentials error, got: "
+                        + error);
         Assert.assertTrue(nav.maintenancePromptStillShown(),
                 "Wrong password should keep the Administrator Access prompt");
     }

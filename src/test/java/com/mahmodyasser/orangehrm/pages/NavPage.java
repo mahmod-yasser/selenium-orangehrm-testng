@@ -89,6 +89,29 @@ public class NavPage extends BasePage {
         clickButton("Confirm");
     }
 
+    /**
+     * Waits for the error shown after a wrong Maintenance password (alert /
+     * toast / field error) and returns its text. Callers assert on this
+     * before checking the prompt remains, so the test cannot pass merely
+     * because the prompt had not reacted yet.
+     */
+    public String waitMaintenanceErrorText() {
+        By errors = By.cssSelector(".oxd-alert-content-text,"
+                + " .oxd-toast-content-text,"
+                + " .oxd-input-field-error-message");
+        return wait.until(d -> {
+            try {
+                return d.findElements(errors).stream()
+                        .filter(WebElement::isDisplayed)
+                        .map(e -> e.getText().trim())
+                        .filter(text -> !text.isEmpty())
+                        .findFirst().orElse(null);
+            } catch (RuntimeException e) {
+                return null;
+            }
+        });
+    }
+
     /** True while the Administrator Access password prompt is still shown. */
     public boolean maintenancePromptStillShown() {
         return headingPresent("Administrator Access")
