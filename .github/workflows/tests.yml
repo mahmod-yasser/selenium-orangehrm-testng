@@ -23,6 +23,8 @@ jobs:
 
       - name: Set up Chrome
         uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: "159"
 
       # Headless is the suite default (BaseTest: -Dheadless defaults to true).
       # The tests run against the public OrangeHRM demo, so a failure can
