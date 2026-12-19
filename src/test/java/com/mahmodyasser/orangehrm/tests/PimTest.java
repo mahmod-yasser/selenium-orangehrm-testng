@@ -50,8 +50,10 @@ public class PimTest extends BaseTest {
     public void searchByEmployeeName() {
         loginAsAdmin();
         PimPage pim = new PimPage(driver).open();
-        String firstName = pim.firstEmployeeFirstName();
-        pim.searchByName(firstName);
+        String fullName = pim.firstEmployeeFullName();
+        String firstName = fullName.split("\\s+")[0];
+        String lastName = fullName.substring(fullName.lastIndexOf(' ') + 1);
+        pim.searchByName(fullName);
         Assert.assertTrue(pim.hasRecords(),
                 "Searching an existing name should return a record, got: "
                         + pim.recordsText());
@@ -62,6 +64,11 @@ public class PimTest extends BaseTest {
                         .contains(firstName.toLowerCase())),
                 "Every visible first name should match " + firstName
                         + ", got " + names);
+        List<String> lastNames = pim.visibleLastNames();
+        Assert.assertTrue(lastNames.stream().allMatch(name -> name.toLowerCase()
+                        .contains(lastName.toLowerCase())),
+                "Every visible last name should match " + lastName
+                        + ", got " + lastNames);
     }
 
     @Test(description = "TC-OH-36 Add Employee with empty form shows 'Required' validation")

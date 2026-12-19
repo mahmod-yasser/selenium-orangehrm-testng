@@ -46,11 +46,18 @@ public class PimPage extends BasePage {
         throw new IllegalStateException("No employee with an Id in the PIM list");
     }
 
-    /** First name token of the first listed employee (column index 2). */
-    public String firstEmployeeFirstName() {
+    /**
+     * Full name (First & Middle + Last, columns 2 and 3) of the first listed
+     * employee. Searching by first name alone lets the autocomplete pick a
+     * different employee who merely shares that token (e.g. as a surname),
+     * so TC-OH-35 searches by the full name.
+     */
+    public String firstEmployeeFullName() {
         for (List<WebElement> cells : rows()) {
-            if (cells.size() > 2 && !cells.get(2).getText().isBlank()) {
-                return cells.get(2).getText().trim().split("\\s+")[0];
+            if (cells.size() > 3 && !cells.get(2).getText().isBlank()
+                    && !cells.get(3).getText().isBlank()) {
+                return (cells.get(2).getText().trim() + " "
+                        + cells.get(3).getText().trim()).replaceAll("\\s+", " ");
             }
         }
         throw new IllegalStateException("No named employee in the PIM list");
@@ -82,9 +89,14 @@ public class PimPage extends BasePage {
         return visibleColumn(2);
     }
 
-    public void searchByName(String firstName) {
+    /** Last Name cell (column 3) of every visible employee row. */
+    public List<String> visibleLastNames() {
+        return visibleColumn(3);
+    }
+
+    public void searchByName(String fullName) {
         String before = recordsText();
-        autocompleteByLabel("Employee Name", firstName);
+        autocompleteByLabel("Employee Name", fullName);
         clickButton("Search");
         waitRecordsChanged(before);
     }
