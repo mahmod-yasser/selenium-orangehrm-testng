@@ -22,8 +22,13 @@ public class AdminTest extends BaseTest {
         admin.searchByUsername("Admin");
         Assert.assertFalse(admin.recordsText().contains("No Records Found"),
                 "Searching username Admin should return records");
-        Assert.assertTrue(admin.tableText().contains("Admin"),
-                "Results should include the Admin user");
+        List<String> usernames = admin.visibleUsernames();
+        Assert.assertFalse(usernames.isEmpty(),
+                "Search should show at least one user row");
+        Assert.assertTrue(usernames.stream().allMatch(
+                        name -> name.toLowerCase().contains("admin")),
+                "Every visible username should match the Admin filter, got "
+                        + usernames);
     }
 
     @Test(description = "TC-OH-31 Admin search by User Role 'Admin' returns records")
@@ -33,8 +38,11 @@ public class AdminTest extends BaseTest {
         admin.searchByRole("Admin");
         Assert.assertFalse(admin.recordsText().contains("No Records Found"),
                 "Searching role Admin should return records");
-        Assert.assertTrue(admin.tableText().contains("Admin"),
-                "Results should show the Admin role");
+        List<String> roles = admin.visibleUserRoles();
+        Assert.assertFalse(roles.isEmpty(),
+                "Search should show at least one user row");
+        Assert.assertTrue(roles.stream().allMatch("Admin"::equals),
+                "Every visible row should have the Admin role, got " + roles);
     }
 
     @Test(description = "TC-OH-32 Admin search Reset clears the username filter")

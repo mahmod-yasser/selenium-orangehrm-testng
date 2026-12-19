@@ -71,6 +71,16 @@ public class AdminPage extends BasePage {
         return this;
     }
 
+    /** Username cell (column 1) of every visible System Users row. */
+    public List<String> visibleUsernames() {
+        return visibleColumn(1);
+    }
+
+    /** User Role cell (column 2) of every visible System Users row. */
+    public List<String> visibleUserRoles() {
+        return visibleColumn(2);
+    }
+
     public String usernameValue() {
         return inputByLabel("Username").getAttribute("value");
     }

@@ -80,6 +80,16 @@ public class PimPage extends BasePage {
         }
     }
 
+    /** Employee Id cell (column 1) of every visible employee row. */
+    public List<String> visibleEmployeeIds() {
+        return visibleColumn(1);
+    }
+
+    /** First (& Middle) Name cell (column 2) of every visible employee row. */
+    public List<String> visibleFirstNames() {
+        return visibleColumn(2);
+    }
+
     public void searchByName(String firstName) {
         String before = recordsText();
         autocompleteByLabel("Employee Name", firstName);

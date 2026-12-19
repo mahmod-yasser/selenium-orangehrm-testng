@@ -66,8 +66,12 @@ public class ModulePagesTest extends BaseTest {
         String firstName = directory.firstCardFirstName();
         directory.searchByName(firstName);
         List<String> cards = directory.cardNames();
-        Assert.assertTrue(cards.stream().anyMatch(name -> name.contains(firstName)),
-                "Directory results should include " + firstName + ", got " + cards);
+        Assert.assertFalse(cards.isEmpty(),
+                "Directory search should show at least one card");
+        Assert.assertTrue(cards.stream().allMatch(name -> name.toLowerCase()
+                        .contains(firstName.toLowerCase())),
+                "Every visible Directory card should match " + firstName
+                        + ", got " + cards);
     }
 
     @Test(description = "TC-OH-44 Buzz feed loads with post composer")

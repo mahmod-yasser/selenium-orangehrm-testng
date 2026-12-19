@@ -32,6 +32,10 @@ public class DirectoryPage extends BasePage {
     public void searchByName(String firstName) {
         autocompleteByLabel("Employee Name", firstName);
         clickButton("Search");
+        // Wait for the search to finish, not just for a (possibly stale,
+        // pre-search) card to be on screen.
+        wait.until(d -> d.findElements(By.cssSelector(".oxd-loading-spinner"))
+                .stream().noneMatch(WebElement::isDisplayed));
         visible(By.cssSelector(".orangehrm-directory-card"));
     }
 
@@ -40,8 +44,11 @@ public class DirectoryPage extends BasePage {
         return dropdownOptions("Job Title");
     }
 
+    /** Names on every visible Directory card. */
     public List<String> cardNames() {
         return driver.findElements(By.cssSelector(".orangehrm-directory-card-header"))
-                .stream().map(WebElement::getText).map(String::trim).toList();
+                .stream().filter(WebElement::isDisplayed)
+                .map(WebElement::getText).map(String::trim)
+                .filter(name -> !name.isEmpty()).toList();
     }
 }

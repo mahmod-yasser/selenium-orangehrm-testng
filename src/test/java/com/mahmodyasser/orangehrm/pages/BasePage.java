@@ -210,8 +210,37 @@ public abstract class BasePage {
       }
     }
 
-    public String tableText() {
-        return visible(By.cssSelector(".oxd-table-body")).getText();
+    /**
+     * Cell texts of every visible table row, in column order. Search tests
+     * assert on all of these rows, so a filter that leaks non-matching rows
+     * fails instead of passing on the presence of one matching value.
+     */
+    public List<List<String>> visibleTableRows() {
+        return wait.until(d -> {
+            try {
+                List<List<String>> rows = d.findElements(
+                                By.cssSelector(".oxd-table-body .oxd-table-card"))
+                        .stream()
+                        .filter(WebElement::isDisplayed)
+                        .map(row -> row.findElements(
+                                        By.cssSelector(".oxd-table-cell"))
+                                .stream().map(cell -> cell.getText().trim())
+                                .toList())
+                        .filter(cells -> !cells.isEmpty())
+                        .toList();
+                return rows.isEmpty() ? null : rows;
+            } catch (RuntimeException e) {
+                return null; // stale during re-render; keep polling
+            }
+        });
+    }
+
+    /** Trimmed texts of column {@code index} across all visible table rows. */
+    public List<String> visibleColumn(int index) {
+        return visibleTableRows().stream()
+                .filter(cells -> cells.size() > index)
+                .map(cells -> cells.get(index))
+                .toList();
     }
 
     /** Number of "Required" field-validation messages currently shown. */

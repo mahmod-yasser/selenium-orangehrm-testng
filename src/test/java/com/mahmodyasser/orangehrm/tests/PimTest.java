@@ -5,6 +5,8 @@ import com.mahmodyasser.orangehrm.pages.PimPage;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.util.List;
+
 /**
  * PIM module: employee list, search by Id/name (including an unknown Id),
  * Add Employee validation/cancel and its Create Login Details toggle.
@@ -35,8 +37,12 @@ public class PimTest extends BaseTest {
         pim.searchById(employeeId);
         Assert.assertFalse(pim.recordsText().contains("No Records Found"),
                 "Searching an existing Id should return a record");
-        Assert.assertTrue(pim.tableText().contains(employeeId),
-                "Results should include employee Id " + employeeId);
+        List<String> ids = pim.visibleEmployeeIds();
+        Assert.assertFalse(ids.isEmpty(),
+                "Search should show at least one employee row");
+        Assert.assertTrue(ids.stream().allMatch(id -> id.contains(employeeId)),
+                "Every visible Employee Id should match " + employeeId
+                        + ", got " + ids);
     }
 
     @Test(description = "TC-OH-35 PIM search by Employee Name finds that employee")
@@ -47,8 +53,13 @@ public class PimTest extends BaseTest {
         pim.searchByName(firstName);
         Assert.assertFalse(pim.recordsText().contains("No Records Found"),
                 "Searching an existing name should return a record");
-        Assert.assertTrue(pim.tableText().contains(firstName),
-                "Results should include " + firstName);
+        List<String> names = pim.visibleFirstNames();
+        Assert.assertFalse(names.isEmpty(),
+                "Search should show at least one employee row");
+        Assert.assertTrue(names.stream().allMatch(name -> name.toLowerCase()
+                        .contains(firstName.toLowerCase())),
+                "Every visible first name should match " + firstName
+                        + ", got " + names);
     }
 
     @Test(description = "TC-OH-36 Add Employee with empty form shows 'Required' validation")
