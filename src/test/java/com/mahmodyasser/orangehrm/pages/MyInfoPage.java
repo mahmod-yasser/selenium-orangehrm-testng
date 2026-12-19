@@ -28,6 +28,22 @@ public class MyInfoPage extends BasePage {
         return this;
     }
 
+    /**
+     * Reloads the page and waits for Personal Details to repopulate, so a
+     * value can be verified as stored (not just still in the form field).
+     */
+    public MyInfoPage refresh() {
+        driver.navigate().refresh();
+        headingPresent("Personal Details");
+        visible(By.name("firstName"));
+        wait.until(d -> {
+            String value = d.findElement(By.name("firstName"))
+                    .getAttribute("value");
+            return value != null && !value.isBlank();
+        });
+        return this;
+    }
+
     public boolean personalDetailsFieldsPresent() {
         return labelPresent("Employee Full Name")
                 && labelPresent("Employee Id")

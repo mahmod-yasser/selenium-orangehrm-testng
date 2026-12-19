@@ -30,20 +30,25 @@ public class MyInfoTest extends BaseTest {
         String original = myInfo.firstName();
         Assert.assertFalse(original.isBlank(), "Original first name should exist");
 
-        myInfo.setFirstName(original + "Test");
-        String editToast = myInfo.saveAndGetToast();
+        String revertToast;
+        try {
+            myInfo.setFirstName(original + "Test");
+            String editToast = myInfo.saveAndGetToast();
+            Assert.assertTrue(editToast.contains("Success"),
+                    "Edit should confirm update, got: " + editToast);
+        } finally {
+            // Revert in finally: the shared demo name is restored even if
+            // saving, waiting for the toast, or the assertion above fails.
+            myInfo.setFirstName(original);
+            revertToast = myInfo.saveAndGetToast();
+        }
 
-        // Always revert before asserting, so the shared demo is left unchanged
-        // even if the edit assertion below would fail.
-        myInfo.setFirstName(original);
-        String revertToast = myInfo.saveAndGetToast();
-
-        Assert.assertTrue(editToast.contains("Success"),
-                "Edit should confirm update, got: " + editToast);
         Assert.assertTrue(revertToast.contains("Success"),
                 "Revert should confirm update, got: " + revertToast);
+        // Refresh so the check reads the stored value, not the form field.
+        myInfo.refresh();
         Assert.assertEquals(myInfo.firstName(), original,
-                "First name should be back to its original value");
+                "First name should be back to its original value after refresh");
     }
 
     @Test(description = "TC-OH-61 Contact Details tab shows address and email fields")
