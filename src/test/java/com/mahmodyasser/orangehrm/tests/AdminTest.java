@@ -20,8 +20,9 @@ public class AdminTest extends BaseTest {
         loginAsAdmin();
         AdminPage admin = new AdminPage(driver).open();
         admin.searchByUsername("Admin");
-        Assert.assertFalse(admin.recordsText().contains("No Records Found"),
-                "Searching username Admin should return records");
+        Assert.assertTrue(admin.hasRecords(),
+                "Searching username Admin should return records, got: "
+                        + admin.recordsText());
         List<String> usernames = admin.visibleUsernames();
         Assert.assertFalse(usernames.isEmpty(),
                 "Search should show at least one user row");
@@ -36,8 +37,9 @@ public class AdminTest extends BaseTest {
         loginAsAdmin();
         AdminPage admin = new AdminPage(driver).open();
         admin.searchByRole("Admin");
-        Assert.assertFalse(admin.recordsText().contains("No Records Found"),
-                "Searching role Admin should return records");
+        Assert.assertTrue(admin.hasRecords(),
+                "Searching role Admin should return records, got: "
+                        + admin.recordsText());
         List<String> roles = admin.visibleUserRoles();
         Assert.assertFalse(roles.isEmpty(),
                 "Search should show at least one user row");
@@ -79,7 +81,7 @@ public class AdminTest extends BaseTest {
         loginAsAdmin();
         AdminPage admin = new AdminPage(driver).open();
         admin.searchByUsername("NoSuchUser123XYZ");
-        Assert.assertTrue(admin.recordsText().contains("No Records Found"),
+        Assert.assertTrue(admin.noRecords(),
                 "Unknown username should return no records, got: " + admin.recordsText());
     }
 
@@ -89,9 +91,9 @@ public class AdminTest extends BaseTest {
         AdminPage admin = new AdminPage(driver).open().openJobTitles();
         Assert.assertTrue(driver.getCurrentUrl().contains("/admin/viewJobTitleList"),
                 "Job Titles URL expected, got: " + driver.getCurrentUrl());
-        Assert.assertTrue(admin.recordsText().contains("Records Found")
-                        || admin.recordsText().contains("Record Found"),
-                "Job Titles records line should be shown");
+        Assert.assertTrue(admin.hasRecords(),
+                "Job Titles should list records (not No Records Found), got: "
+                        + admin.recordsText());
         Assert.assertTrue(admin.buttonPresent("Add"),
                 "Job Titles page should offer an Add button");
     }
@@ -102,9 +104,9 @@ public class AdminTest extends BaseTest {
         AdminPage admin = new AdminPage(driver).open().openWorkShifts();
         Assert.assertTrue(driver.getCurrentUrl().contains("/admin/workShift"),
                 "Work Shifts URL expected, got: " + driver.getCurrentUrl());
-        Assert.assertTrue(admin.recordsText().contains("Records Found")
-                        || admin.recordsText().contains("Record Found"),
-                "Work Shifts records line should be shown");
+        Assert.assertTrue(admin.hasRecords(),
+                "Work Shifts should list records (not No Records Found), got: "
+                        + admin.recordsText());
         Assert.assertTrue(admin.buttonPresent("Add"),
                 "Work Shifts page should offer an Add button");
     }

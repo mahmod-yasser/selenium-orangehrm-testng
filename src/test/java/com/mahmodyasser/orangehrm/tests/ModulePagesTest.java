@@ -44,9 +44,9 @@ public class ModulePagesTest extends BaseTest {
         loginAsAdmin();
         RecruitmentPage recruitment = new RecruitmentPage(driver).open();
         Assert.assertEquals(recruitment.breadcrumb(), "Recruitment");
-        Assert.assertTrue(recruitment.recordsText().contains("Records Found")
-                        || recruitment.recordsText().contains("Record Found"),
-                "Candidates records line should be shown");
+        Assert.assertTrue(recruitment.hasRecords(),
+                "Candidates list should show records (not No Records Found), got: "
+                        + recruitment.recordsText());
     }
 
     @Test(description = "TC-OH-42 Recruitment Vacancies tab loads")
@@ -168,10 +168,11 @@ public class ModulePagesTest extends BaseTest {
         Assert.assertEquals(performance.breadcrumb(), "Performance");
         Assert.assertTrue(performance.manageReviewsFiltersPresent(),
                 "Employee Name / Job Title filters and Search/Reset should be present");
-        Assert.assertTrue(performance.recordsText().contains("Records Found")
-                        || performance.recordsText().contains("Record Found")
-                        || performance.recordsText().contains("No Records Found"),
-                "Manage Reviews records line should be shown");
+        // Either state is legitimate here, but the line must be one of the
+        // two well-formed forms (anchored match, not a substring check).
+        Assert.assertTrue(performance.recordsLineShown(),
+                "Manage Reviews records line should be shown, got: "
+                        + performance.recordsText());
     }
 
     @Test(description = "TC-OH-70 Performance KPIs page loads with records and Add")

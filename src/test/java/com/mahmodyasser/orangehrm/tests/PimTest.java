@@ -21,9 +21,9 @@ public class PimTest extends BaseTest {
         loginAsAdmin();
         PimPage pim = new PimPage(driver).open();
         Assert.assertEquals(pim.breadcrumb(), "PIM");
-        Assert.assertTrue(pim.recordsText().contains("Records Found")
-                        || pim.recordsText().contains("Record Found"),
-                "Records line should be shown, got: " + pim.recordsText());
+        Assert.assertTrue(pim.hasRecords(),
+                "Employee list should show records (not No Records Found), got: "
+                        + pim.recordsText());
         String headers = pim.tableHeadersText();
         Assert.assertTrue(headers.contains("First") && headers.contains("Last Name"),
                 "Employee table headers should be present, got: " + headers);
@@ -35,8 +35,9 @@ public class PimTest extends BaseTest {
         PimPage pim = new PimPage(driver).open();
         String employeeId = pim.firstEmployeeId();
         pim.searchById(employeeId);
-        Assert.assertFalse(pim.recordsText().contains("No Records Found"),
-                "Searching an existing Id should return a record");
+        Assert.assertTrue(pim.hasRecords(),
+                "Searching an existing Id should return a record, got: "
+                        + pim.recordsText());
         List<String> ids = pim.visibleEmployeeIds();
         Assert.assertFalse(ids.isEmpty(),
                 "Search should show at least one employee row");
@@ -51,8 +52,9 @@ public class PimTest extends BaseTest {
         PimPage pim = new PimPage(driver).open();
         String firstName = pim.firstEmployeeFirstName();
         pim.searchByName(firstName);
-        Assert.assertFalse(pim.recordsText().contains("No Records Found"),
-                "Searching an existing name should return a record");
+        Assert.assertTrue(pim.hasRecords(),
+                "Searching an existing name should return a record, got: "
+                        + pim.recordsText());
         List<String> names = pim.visibleFirstNames();
         Assert.assertFalse(names.isEmpty(),
                 "Search should show at least one employee row");
@@ -93,7 +95,7 @@ public class PimTest extends BaseTest {
         loginAsAdmin();
         PimPage pim = new PimPage(driver).open();
         pim.searchById("999999999");
-        Assert.assertTrue(pim.recordsText().contains("No Records Found"),
+        Assert.assertTrue(pim.noRecords(),
                 "Unknown Employee Id should return no records, got: " + pim.recordsText());
     }
 

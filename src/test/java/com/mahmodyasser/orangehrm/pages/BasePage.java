@@ -10,6 +10,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Shared helpers for all Page Objects. The OrangeHRM demo is a shared public
@@ -177,12 +178,41 @@ public abstract class BasePage {
                 + "[contains(normalize-space(),'" + text + "')]")).click();
     }
 
+    // "(n) Record(s) Found" with n >= 1. Anchored on purpose: a plain
+    // contains("Records Found") also matches "No Records Found", which
+    // would let an empty result pass as "records shown".
+    private static final Pattern RECORDS_FOUND =
+            Pattern.compile("^\\([1-9]\\d*\\) Records? Found$");
+    private static final Pattern RECORDS_LINE =
+            Pattern.compile("^\\(\\d+\\) Records? Found$");
+
     /** "(n) Record(s) Found" / "No Records Found" line above a list table. */
     public String recordsText() {
         // Singular "(1) Record Found" when a search matches exactly one row.
         return visible(By.xpath("//span[contains(normalize-space(),'Record')"
                         + " and contains(normalize-space(),'Found')]"))
                 .getText().trim();
+    }
+
+    /**
+     * True only for "(n) Record(s) Found" with n &gt;= 1 -- i.e. the records
+     * line is not "No Records Found" (stronger than assertFalse on that
+     * text, and immune to the substring false positive).
+     */
+    public boolean hasRecords() {
+        return RECORDS_FOUND.matcher(recordsText()).matches();
+    }
+
+    /** True only for the exact "No Records Found" line. */
+    public boolean noRecords() {
+        return "No Records Found".equals(recordsText());
+    }
+
+    /** True for either well-formed records line, "(n) Record(s) Found" or "No Records Found". */
+    public boolean recordsLineShown() {
+        String text = recordsText();
+        return RECORDS_LINE.matcher(text).matches()
+                || "No Records Found".equals(text);
     }
 
     /**
