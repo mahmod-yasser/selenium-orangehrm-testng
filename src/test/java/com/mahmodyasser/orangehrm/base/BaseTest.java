@@ -41,6 +41,11 @@ public class BaseTest {
         wait = new WebDriverWait(driver, Duration.ofSeconds(25));
     }
 
+    /** Current driver, for the screenshot-on-failure listener. */
+    public WebDriver driver() {
+        return driver;
+    }
+
     @AfterMethod(alwaysRun = true)
     public void tearDown() {
         if (driver != null) {

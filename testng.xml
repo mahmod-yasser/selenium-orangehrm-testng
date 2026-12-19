@@ -4,6 +4,10 @@
      (login invalid x3, login empty x3, dashboard widgets x6, modules x11;
      the remaining 51 methods run once each). -->
 <suite name="OrangeHRM Suite">
+    <listeners>
+        <!-- Screenshot to target/screenshots/ on every test failure. -->
+        <listener class-name="com.mahmodyasser.orangehrm.base.ScreenshotListener"/>
+    </listeners>
     <test name="OrangeHRM Demo Tests">
         <classes>
             <class name="com.mahmodyasser.orangehrm.tests.LoginTest"/>

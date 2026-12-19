@@ -54,6 +54,8 @@ Page Object Model under `src/test/java/com/mahmodyasser/orangehrm/`:
 
 - `base/BaseTest` — fresh headless Chrome per method (`@BeforeMethod`),
   `loginAsAdmin()` helper.
+- `base/ScreenshotListener` — TestNG listener (registered in `testng.xml`)
+  that saves a screenshot to `target/screenshots/` on every test failure.
 - `pages/` — `BasePage` (shared waits/locators), `LoginPage`,
   `ForgotPasswordPage`, `DashboardPage`, `NavPage` (side menu + user
   dropdown), `AdminPage`, `PimPage`, `MyInfoPage`, `LeavePage`, `TimePage`,
@@ -74,6 +76,13 @@ Selenium Manager resolves ChromeDriver automatically.
 mvn test                      # headless Chrome, all 74 executions
 mvn test -Dheadless=false     # watch it run
 ```
+
+Search tests assert that every visible row matches the filter (not just
+that a matching value appears somewhere), and records-line checks use an
+anchored `(n) Record(s) Found` match so `No Records Found` cannot pass as
+"records shown". CI (`.github/workflows/tests.yml`) runs the suite on
+Java 17 with headless Chrome on every push/PR and uploads failure
+screenshots plus Surefire reports as artifacts when a run fails.
 
 ## About
 
