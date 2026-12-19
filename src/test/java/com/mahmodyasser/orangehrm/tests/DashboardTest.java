@@ -45,7 +45,12 @@ public class DashboardTest extends BaseTest {
         leave.waitUrlContains("applyLeave");
         Assert.assertTrue(leave.headingPresent("Apply Leave"),
                 "Quick Launch should land on the Apply Leave form");
-        Assert.assertTrue(leave.applyLeaveFormPresent(),
-                "Apply Leave form fields should be present");
+        // Same alternative as TC-OH-63: on the shared demo the admin may
+        // have no leave balance, in which case the No Leave Types message
+        // shows instead of a usable form.
+        Assert.assertTrue(leave.applyLeaveFormPresent()
+                        || leave.noLeaveBalanceMessagePresent(),
+                "Apply Leave form fields, or the No Leave Types message on "
+                        + "the shared demo, should show");
     }
 }
