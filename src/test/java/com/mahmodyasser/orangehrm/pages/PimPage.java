@@ -98,16 +98,15 @@ public class PimPage extends BasePage {
 
     public void searchByName(String fullName) {
         String before = recordsText();
-        // Type the full name, but match the suggestion on first+last tokens:
-        // the dropdown may render the name without the middle name, so an
-        // exact full-string contains() can time out even though the right
-        // employee is suggested.
+        // Type only the first name to trigger suggestions (typing the full
+        // name can return none), then select the suggestion matching BOTH
+        // first and last name so a namesake is never picked.
         String[] tokens = fullName.trim().split("\\s+");
         String first = tokens[0].toLowerCase();
         String last = tokens[tokens.length - 1].toLowerCase();
         WebElement input = inputByLabel("Employee Name");
         input.click();
-        input.sendKeys(fullName);
+        input.sendKeys(tokens[0]);
         By options = By.xpath("//div[contains(@class,'oxd-autocomplete-dropdown')]"
                 + "//div[contains(@class,'oxd-autocomplete-option')]");
         wait.until(d -> {
