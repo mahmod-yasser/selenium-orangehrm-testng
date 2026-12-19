@@ -22,6 +22,7 @@ jobs:
           cache: maven
 
       - name: Set up Chrome
+        id: setup-chrome
         uses: browser-actions/setup-chrome@v1
         with:
           chrome-version: "159"
@@ -30,6 +31,8 @@ jobs:
       # The tests run against the public OrangeHRM demo, so a failure can
       # also mean the shared demo was slow or its data changed.
       - name: Run tests (headless Chrome)
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: mvn -B test
 
       - name: Upload failure screenshots and Surefire reports
