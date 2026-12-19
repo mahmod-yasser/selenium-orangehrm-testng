@@ -226,14 +226,14 @@ public class ModulePagesTest extends BaseTest {
                         + options);
     }
 
-    @Test(description = "TC-OH-74 Typing in the Buzz composer enables the Post button")
+    @Test(description = "TC-OH-74 Buzz composer holds typed text and Post stays enabled (demo enables Post before typing)")
     public void buzzComposerTyping() {
         loginAsAdmin();
         BuzzPage buzz = new BuzzPage(driver).open();
         Assert.assertTrue(buzz.composerPresent(),
                 "Buzz post composer should be present");
-        Assert.assertFalse(buzz.buttonEnabled("Post"),
-                "Post button should be disabled before typing");
+        // Verified on the live demo: Post is enabled even before typing,
+        // so only the typed-text behaviour is asserted here.
         String typed = buzz.typeInComposer("Hello from a practice test");
         Assert.assertEquals(typed, "Hello from a practice test",
                 "Composer should hold the typed text");
