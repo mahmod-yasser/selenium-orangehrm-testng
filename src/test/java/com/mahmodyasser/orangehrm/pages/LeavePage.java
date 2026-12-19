@@ -1,6 +1,8 @@
 package com.mahmodyasser.orangehrm.pages;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 
 /** Leave module: Leave List filters, Apply Leave and Assign Leave forms. */
 public class LeavePage extends BasePage {
@@ -38,21 +40,43 @@ public class LeavePage extends BasePage {
         return this;
     }
 
-    /** Shared demo: when the admin employee has no leave balance, the
-     *  Apply page shows this message instead of the form. */
+    /**
+     * Shared demo: when the admin employee has no leave balance, the Apply
+     * page shows a "No Leave Types ..." message instead of a usable form.
+     * Only that specific message, in a leaf element inside the main content
+     * area, counts. (The old whole-page search for the words "Leave
+     * Balance" also matched ancestors of unrelated elements and the balance
+     * hint shown for a selected leave type, so it has been removed; the
+     * "No Leave Types" alternative is the only one kept.)
+     */
     public boolean noLeaveBalanceMessagePresent() {
-        return !driver.findElements(org.openqa.selenium.By.xpath(
-                "//*[contains(normalize-space(),'No Leave Types')"
-                        + " or contains(normalize-space(),'Leave Balance')]"))
-                .isEmpty();
+        By message = By.xpath(
+                "//div[contains(@class,'oxd-layout-context')]"
+                        + "//*[self::p or self::span or self::h6"
+                        + " or contains(@class,'oxd-alert-content-text')]"
+                        + "[contains(normalize-space(),'No Leave Types')]");
+        try {
+            return driver.findElements(message).stream()
+                    .filter(WebElement::isDisplayed)
+                    .map(e -> e.getText().trim())
+                    // Leaf message only, not a container wrapping the page.
+                    .anyMatch(text -> text.length() < 160);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
+    /**
+     * Apply Leave fields, scoped inside the form itself: Leave Type / From
+     * Date / To Date / Comments labels and the Apply button must all be
+     * form controls, not text elsewhere on the page.
+     */
     public boolean applyLeaveFormPresent() {
-        return labelPresent("Leave Type")
-                && labelPresent("From Date")
-                && labelPresent("To Date")
-                && labelPresent("Comments")
-                && buttonPresent("Apply");
+        return formLabelPresent("Leave Type")
+                && formLabelPresent("From Date")
+                && formLabelPresent("To Date")
+                && formLabelPresent("Comments")
+                && formButtonPresent("Apply");
     }
 
     /** Submits the empty Apply form to trigger validation only; no leave is requested. */

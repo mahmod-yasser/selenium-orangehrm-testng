@@ -64,6 +64,28 @@ public abstract class BasePage {
         return !driver.findElements(By.xpath("//button[normalize-space()='" + text + "']")).isEmpty();
     }
 
+    /** Displayed label containing {@code label}, scoped inside a &lt;form&gt;. */
+    public boolean formLabelPresent(String label) {
+        try {
+            return driver.findElements(By.xpath(
+                    "//form//label[contains(normalize-space(),'" + label + "')]"))
+                    .stream().anyMatch(WebElement::isDisplayed);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Displayed button with exact text {@code text}, scoped inside a &lt;form&gt;. */
+    public boolean formButtonPresent(String text) {
+        try {
+            return driver.findElements(By.xpath(
+                    "//form//button[normalize-space()='" + text + "']"))
+                    .stream().anyMatch(WebElement::isDisplayed);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     /** Waits until the current URL contains {@code part}. */
     public void waitUrlContains(String part) {
         wait.until(ExpectedConditions.urlContains(part));
