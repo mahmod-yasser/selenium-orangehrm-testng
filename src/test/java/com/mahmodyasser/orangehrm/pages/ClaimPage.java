@@ -20,7 +20,7 @@ public class ClaimPage extends BasePage {
 
     public ClaimPage openSubmitClaim() {
         clickTopbarTab("Submit Claim");
-        labelPresent("Event");
+        waitLabel("Event");
         return this;
     }
 
