@@ -20,6 +20,11 @@ public class MyInfoPage extends BasePage {
         new NavPage(driver).goToModule("My Info");
         headingPresent("Personal Details");
         visible(By.name("firstName"));
+        // Form renders empty, then the employee data loads asynchronously.
+        wait.until(d -> {
+            String value = d.findElement(By.name("firstName")).getAttribute("value");
+            return value != null && !value.isBlank();
+        });
         return this;
     }
 
@@ -51,8 +56,15 @@ public class MyInfoPage extends BasePage {
     public void setFirstName(String value) {
         WebElement input = visible(By.name("firstName"));
         scrollTo(input);
-        input.clear();
-        input.sendKeys(value);
+        input.click();
+        // Select-all + delete so the Vue model registers the change
+        // (a plain clear() does not always trigger validation).
+        input.sendKeys(org.openqa.selenium.Keys.chord(
+                org.openqa.selenium.Keys.CONTROL, "a"));
+        input.sendKeys(org.openqa.selenium.Keys.BACK_SPACE);
+        if (!value.isEmpty()) {
+            input.sendKeys(value);
+        }
     }
 
     /**

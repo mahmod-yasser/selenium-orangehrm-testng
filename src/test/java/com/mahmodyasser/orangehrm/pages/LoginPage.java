@@ -20,8 +20,16 @@ public class LoginPage extends BasePage {
 
     public void login(String username, String password) {
         visible(By.name("username")).sendKeys(username);
-        driver.findElement(By.name("password")).sendKeys(password);
-        driver.findElement(By.cssSelector("button[type='submit']")).click();
+        visible(By.name("password")).sendKeys(password);
+        org.openqa.selenium.WebElement submit =
+                clickable(By.cssSelector("button[type='submit']"));
+        scrollTo(submit);
+        try {
+            submit.click();
+        } catch (RuntimeException e) {
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].click();", submit);
+        }
     }
 
     /** Error banner text, e.g. "Invalid credentials". */

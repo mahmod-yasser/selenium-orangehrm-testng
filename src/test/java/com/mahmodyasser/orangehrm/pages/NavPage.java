@@ -18,11 +18,19 @@ public class NavPage extends BasePage {
 
     /** Clicks a side-menu module by its visible name, e.g. "PIM", "My Info". */
     public void goToModule(String module) {
-        WebElement item = visible(By.xpath(
-                "//a[contains(@class,'oxd-main-menu-item')]"
-                        + "//span[normalize-space()='" + module + "']"));
-        scrollTo(item);
-        item.click();
+        By by = By.xpath("//a[contains(@class,'oxd-main-menu-item')]"
+                + "//span[normalize-space()='" + module + "']");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                WebElement item = visible(by);
+                scrollTo(item);
+                item.click();
+                return;
+            } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                // Menu re-rendered; re-locate.
+            }
+        }
+        visible(by).click();
     }
 
     /** Names of the side-menu items currently visible (after menu search filtering). */
@@ -51,7 +59,14 @@ public class NavPage extends BasePage {
      */
     public boolean maintenancePasswordPromptVisible() {
         goToModule("Maintenance");
-        return visible(By.cssSelector("input[type='password']")).isDisplayed();
+        return wait.until(d -> {
+            try {
+                return d.findElements(By.cssSelector("input[type='password']"))
+                        .stream().anyMatch(WebElement::isDisplayed);
+            } catch (RuntimeException e) {
+                return false;
+            }
+        });
     }
 
     /**
@@ -60,14 +75,32 @@ public class NavPage extends BasePage {
      * purge/archive tools stay locked and untouched).
      */
     public void submitMaintenancePassword(String password) {
-        visible(By.cssSelector("input[type='password']")).sendKeys(password);
+        wait.until(d -> {
+            try {
+                WebElement input = d.findElement(
+                        By.cssSelector("input[type='password']"));
+                input.clear();
+                input.sendKeys(password);
+                return true;
+            } catch (RuntimeException e) {
+                return false;
+            }
+        });
         clickButton("Confirm");
     }
 
     /** True while the Administrator Access password prompt is still shown. */
     public boolean maintenancePromptStillShown() {
         return headingPresent("Administrator Access")
-                && visible(By.cssSelector("input[type='password']")).isDisplayed();
+                && wait.until(d -> {
+                    try {
+                        return d.findElements(
+                                        By.cssSelector("input[type='password']"))
+                                .stream().anyMatch(WebElement::isDisplayed);
+                    } catch (RuntimeException e) {
+                        return false;
+                    }
+                });
     }
 
     /** Clicks the side-menu chevron that collapses/expands the menu. */
@@ -92,7 +125,15 @@ public class NavPage extends BasePage {
     /** Opens the user dropdown and clicks an item, e.g. "About", "Logout". */
     public void clickUserMenuItem(String item) {
         openUserMenu();
-        clickable(By.xpath("//a[contains(@class,'oxd-userdropdown-link')]"
-                + "[normalize-space()='" + item + "']")).click();
+        WebElement link = clickable(By.xpath(
+                "//a[contains(@class,'oxd-userdropdown-link')]"
+                        + "[normalize-space()='" + item + "']"));
+        scrollTo(link);
+        try {
+            link.click();
+        } catch (RuntimeException e) {
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].click();", link);
+        }
     }
 }

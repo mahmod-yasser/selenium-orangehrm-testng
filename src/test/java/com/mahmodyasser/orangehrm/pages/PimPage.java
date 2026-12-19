@@ -57,17 +57,34 @@ public class PimPage extends BasePage {
     }
 
     public void searchById(String employeeId) {
-        WebElement input = inputByLabel("Employee Id");
-        input.clear();
-        input.sendKeys(employeeId);
-        clickButton("Search");
-        recordsText();
+        String before = recordsText();
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement input = inputByLabel("Employee Id");
+            input.click();
+            input.clear();
+            input.sendKeys(employeeId);
+            WebElement search = clickable(
+                    org.openqa.selenium.By.xpath("//button[normalize-space()='Search']"));
+            scrollTo(search);
+            try {
+                search.click();
+            } catch (RuntimeException e) {
+                ((org.openqa.selenium.JavascriptExecutor) driver)
+                        .executeScript("arguments[0].click();", search);
+            }
+            waitRecordsChanged(before);
+            if (!recordsText().equals(before)) {
+                return;
+            }
+            before = recordsText();
+        }
     }
 
     public void searchByName(String firstName) {
+        String before = recordsText();
         autocompleteByLabel("Employee Name", firstName);
         clickButton("Search");
-        recordsText();
+        waitRecordsChanged(before);
     }
 
     public PimPage openAddEmployee() {
@@ -94,10 +111,16 @@ public class PimPage extends BasePage {
      * The revealed credential fields are only inspected, never saved.
      */
     public void enableCreateLoginDetails() {
-        WebElement toggle = clickable(
-                By.xpath("//span[normalize-space()='Create Login Details']"));
+        // The clickable control is the switch itself, not its text label.
+        WebElement toggle = visible(By.cssSelector("span.oxd-switch-input"));
         scrollTo(toggle);
-        toggle.click();
+        try {
+            toggle.click();
+        } catch (RuntimeException e) {
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].click();", toggle);
+        }
+        inputByLabel("Username"); // credential fields revealed
     }
 
     public boolean loginDetailsFieldsPresent() {

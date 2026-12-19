@@ -40,9 +40,23 @@ public abstract class BasePage {
 
     /** Clicks a button/link whose exact visible text is {@code text}. */
     protected void clickButton(String text) {
-        WebElement button = clickable(By.xpath("//button[normalize-space()='" + text + "']"));
-        scrollTo(button);
-        button.click();
+        By by = By.xpath("//button[normalize-space()='" + text + "']");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                WebElement button = clickable(by);
+                scrollTo(button);
+                button.click();
+                return;
+            } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                // Page re-rendered between locating and clicking; re-locate.
+            } catch (RuntimeException e) {
+                WebElement button = clickable(by);
+                ((JavascriptExecutor) driver)
+                        .executeScript("arguments[0].click();", button);
+                return;
+            }
+        }
+        clickable(by).click();
     }
 
     public boolean buttonPresent(String text) {
@@ -70,19 +84,31 @@ public abstract class BasePage {
         });
     }
 
-    /** True when an h5/h6 heading containing {@code text} is visible. */
+    /** True when a heading containing {@code text} is visible. */
     public boolean headingPresent(String text) {
+        By by = By.xpath(
+                "//*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6"
+                        + " or contains(@class,'oxd-text--h')][contains(normalize-space(),'" + text + "')]");
         try {
-            return visible(By.xpath(
-                    "//*[self::h5 or self::h6][contains(normalize-space(),'" + text + "')]"))
-                    .isDisplayed();
+            return wait.until(d -> d.findElements(by).stream()
+                    .anyMatch(WebElement::isDisplayed));
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    /** Waits until a form label is present (page rendered). */
+    public boolean waitLabel(String label) {
+        try {
+            return wait.until(d -> labelPresent(label));
         } catch (TimeoutException e) {
             return false;
         }
     }
 
     public boolean labelPresent(String label) {
-        return !driver.findElements(By.xpath("//label[normalize-space()='" + label + "']")).isEmpty();
+        return !driver.findElements(By.xpath(
+                "//label[contains(normalize-space(),'" + label + "')]")).isEmpty();
     }
 
     /** Input inside the form group labelled {@code label}. */
@@ -151,10 +177,37 @@ public abstract class BasePage {
                 + "[contains(normalize-space(),'" + text + "')]")).click();
     }
 
-    /** "(n) Records Found" / "No Records Found" line above a list table. */
+    /** "(n) Record(s) Found" / "No Records Found" line above a list table. */
     public String recordsText() {
-        return visible(By.xpath("//span[contains(normalize-space(),'Records Found')]"))
+        // Singular "(1) Record Found" when a search matches exactly one row.
+        return visible(By.xpath("//span[contains(normalize-space(),'Record')"
+                        + " and contains(normalize-space(),'Found')]"))
                 .getText().trim();
+    }
+
+    /**
+     * Waits until the records line differs from {@code before} (search results
+     * load asynchronously; reading immediately returns the unfiltered count).
+     */
+    protected void waitRecordsChanged(String before) {
+      try {
+        wait.until(d -> {
+            try {
+                boolean loading = d.findElements(
+                                By.cssSelector(".oxd-loading-spinner"))
+                        .stream().anyMatch(WebElement::isDisplayed);
+                return !loading && !recordsText().equals(before);
+            } catch (RuntimeException e) {
+                return false;
+            }
+        });
+      } catch (TimeoutException e) {
+        // Shared demo: the count can legitimately stay the same (e.g. an
+        // unknown-id search when the list was already empty). Proceed once
+        // loading finished; callers assert on the actual records text.
+        wait.until(d -> d.findElements(By.cssSelector(".oxd-loading-spinner"))
+                .stream().noneMatch(WebElement::isDisplayed));
+      }
     }
 
     public String tableText() {
@@ -163,8 +216,16 @@ public abstract class BasePage {
 
     /** Number of "Required" field-validation messages currently shown. */
     public int requiredCount() {
-        visible(By.xpath("//span[normalize-space()='Required']"));
-        return driver.findElements(By.xpath("//span[normalize-space()='Required']")).size();
+        By required = By.xpath("//span[normalize-space()='Required']");
+        return wait.until(d -> {
+            try {
+                int count = (int) d.findElements(required).stream()
+                        .filter(WebElement::isDisplayed).count();
+                return count > 0 ? count : null;
+            } catch (RuntimeException e) {
+                return null; // stale during re-render; keep polling
+            }
+        });
     }
 
     /** Waits for the success/info toast and returns its text. */

@@ -19,17 +19,19 @@ public class AdminPage extends BasePage {
     }
 
     public void searchByUsername(String username) {
+        String before = recordsText();
         WebElement input = inputByLabel("Username");
         input.clear();
         input.sendKeys(username);
         clickButton("Search");
-        recordsText();
+        waitRecordsChanged(before);
     }
 
     public void searchByRole(String role) {
+        String before = recordsText();
         selectByLabel("User Role", role);
         clickButton("Search");
-        recordsText();
+        waitRecordsChanged(before);
     }
 
     public void typeUsername(String username) {

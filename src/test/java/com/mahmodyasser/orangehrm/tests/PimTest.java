@@ -81,7 +81,7 @@ public class PimTest extends BaseTest {
     public void searchByUnknownEmployeeId() {
         loginAsAdmin();
         PimPage pim = new PimPage(driver).open();
-        pim.searchById("NOPE-999999");
+        pim.searchById("999999999");
         Assert.assertTrue(pim.recordsText().contains("No Records Found"),
                 "Unknown Employee Id should return no records, got: " + pim.recordsText());
     }

@@ -27,7 +27,7 @@ public class NavigationTest extends BaseTest {
                 {"Leave", "/leave/", "Leave", "Leave List", "TC-OH-19"},
                 {"Time", "/time/", "Time", "Select Employee", "TC-OH-20"},
                 {"Recruitment", "/recruitment/", "Recruitment", "Candidates", "TC-OH-21"},
-                {"My Info", "/pim/viewMyDetails", "", "Personal Details", "TC-OH-22"},
+                {"My Info", "/pim/viewPersonalDetails", "", "Personal Details", "TC-OH-22"},
                 {"Performance", "/performance/", "Performance", "", "TC-OH-23"},
                 {"Dashboard", "/dashboard/", "Dashboard", "", "TC-OH-24"},
                 {"Directory", "/directory/", "Directory", "", "TC-OH-25"},

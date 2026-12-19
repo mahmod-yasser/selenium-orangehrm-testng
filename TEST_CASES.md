@@ -48,7 +48,7 @@ immediately.
 | TC-OH-19 | Menu → Leave | `/leave/`, breadcrumb "Leave", "Leave List" |
 | TC-OH-20 | Menu → Time | `/time/`, breadcrumb "Time", "Select Employee" |
 | TC-OH-21 | Menu → Recruitment | `/recruitment/`, breadcrumb "Recruitment", "Candidates" |
-| TC-OH-22 | Menu → My Info | `/pim/viewMyDetails`, "Personal Details" heading |
+| TC-OH-22 | Menu → My Info | `/pim/viewPersonalDetails`, "Personal Details" heading |
 | TC-OH-23 | Menu → Performance | `/performance/`, breadcrumb "Performance" |
 | TC-OH-24 | Menu → Dashboard | `/dashboard/`, breadcrumb "Dashboard" |
 | TC-OH-25 | Menu → Directory | `/directory/`, breadcrumb "Directory" |

@@ -50,8 +50,18 @@ public class BaseTest {
 
     /** Logs in with the public demo admin account and asserts the Dashboard. */
     protected void loginAsAdmin() {
-        new LoginPage(driver).open().login("Admin", "admin123");
-        Assert.assertTrue(new DashboardPage(driver).isLoaded(),
-                "Admin login should land on the Dashboard");
+        // Shared public demo can be slow to land on the Dashboard; retry once.
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                new LoginPage(driver).open().login("Admin", "admin123");
+                Assert.assertTrue(new DashboardPage(driver).isLoaded(),
+                        "Admin login should land on the Dashboard");
+                return;
+            } catch (RuntimeException | AssertionError e) {
+                if (attempt == 2) {
+                    throw e;
+                }
+            }
+        }
     }
 }

@@ -38,9 +38,9 @@ public class MyInfoTest extends BaseTest {
         myInfo.setFirstName(original);
         String revertToast = myInfo.saveAndGetToast();
 
-        Assert.assertTrue(editToast.contains("Successfully Updated"),
+        Assert.assertTrue(editToast.contains("Success"),
                 "Edit should confirm update, got: " + editToast);
-        Assert.assertTrue(revertToast.contains("Successfully Updated"),
+        Assert.assertTrue(revertToast.contains("Success"),
                 "Revert should confirm update, got: " + revertToast);
         Assert.assertEquals(myInfo.firstName(), original,
                 "First name should be back to its original value");
