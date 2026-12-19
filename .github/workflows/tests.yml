@@ -25,7 +25,7 @@ jobs:
         id: setup-chrome
         uses: browser-actions/setup-chrome@v1
         with:
-          chrome-version: "159"
+          install-chromedriver: true
 
       # Headless is the suite default (BaseTest: -Dheadless defaults to true).
       # The tests run against the public OrangeHRM demo, so a failure can
@@ -33,7 +33,7 @@ jobs:
       - name: Run tests (headless Chrome)
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-        run: mvn -B test
+        run: mvn -B test -Dwebdriver.chrome.driver=${{ steps.setup-chrome.outputs.chromedriver-path }}
 
       - name: Upload failure screenshots and Surefire reports
         if: failure()
