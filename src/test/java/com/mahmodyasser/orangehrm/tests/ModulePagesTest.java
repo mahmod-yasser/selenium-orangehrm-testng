@@ -9,6 +9,7 @@ import com.mahmodyasser.orangehrm.pages.PerformancePage;
 import com.mahmodyasser.orangehrm.pages.RecruitmentPage;
 import com.mahmodyasser.orangehrm.pages.TimePage;
 import org.testng.Assert;
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 import java.util.List;
@@ -102,7 +103,10 @@ public class ModulePagesTest extends BaseTest {
         if (leave.noLeaveBalanceMessagePresent()
                 && !leave.applyLeaveFormPresent()) {
             // Shared demo state: no form to submit when there is no balance.
-            Assert.assertTrue(leave.noLeaveBalanceMessagePresent());
+            // Skip honestly instead of passing on a tautology.
+            throw new SkipException(
+                    "No leave types/balance on the shared demo: "
+                            + "Apply Leave form not available to validate");
         } else {
             // Empty submit only: validation fires, no leave request is created.
             leave.submitEmptyApplyLeave();
