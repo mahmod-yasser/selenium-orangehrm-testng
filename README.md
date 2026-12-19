@@ -53,7 +53,7 @@ name) is reverted in the same test.
 Page Object Model under `src/test/java/com/mahmodyasser/orangehrm/`:
 
 - `base/BaseTest` — fresh headless Chrome per method (`@BeforeMethod`),
-  `loginAsAdmin()` helper.
+  explicit `WebDriverWait` only (no implicit wait), `loginAsAdmin()` helper.
 - `base/ScreenshotListener` — TestNG listener (registered in `testng.xml`)
   that saves a screenshot to `target/screenshots/` on every test failure.
 - `pages/` — `BasePage` (shared waits/locators), `LoginPage`,

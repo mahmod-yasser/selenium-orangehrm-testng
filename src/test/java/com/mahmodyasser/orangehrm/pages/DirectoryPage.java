@@ -46,6 +46,8 @@ public class DirectoryPage extends BasePage {
 
     /** Names on every visible Directory card. */
     public List<String> cardNames() {
+        // Explicit wait before counting cards (no implicit wait to lean on).
+        visible(By.cssSelector(".orangehrm-directory-card-header"));
         return driver.findElements(By.cssSelector(".orangehrm-directory-card-header"))
                 .stream().filter(WebElement::isDisplayed)
                 .map(WebElement::getText).map(String::trim)

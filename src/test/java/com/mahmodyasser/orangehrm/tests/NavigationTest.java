@@ -80,6 +80,7 @@ public class NavigationTest extends BaseTest {
     public void sideMenuCollapseExpand() {
         loginAsAdmin();
         NavPage nav = new NavPage(driver);
+        nav.waitSideMenuExpanded("Admin");
         Assert.assertTrue(nav.visibleMenuNames().contains("Admin"),
                 "Expanded menu should show module labels");
         nav.toggleSideMenu();

@@ -88,30 +88,41 @@ public abstract class BasePage {
         robustClick(By.xpath("//button[normalize-space()='" + text + "']"));
     }
 
+    /**
+     * Explicit-wait presence check (no implicit wait is used anywhere):
+     * polls briefly for a displayed match instead of relying on the element
+     * already being rendered at the instant of the call.
+     */
+    protected boolean waitDisplayed(By by) {
+        try {
+            return new WebDriverWait(driver, Duration.ofSeconds(3)).until(d -> {
+                try {
+                    return d.findElements(by).stream()
+                            .anyMatch(WebElement::isDisplayed);
+                } catch (RuntimeException e) {
+                    return false;
+                }
+            });
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
     public boolean buttonPresent(String text) {
-        return !driver.findElements(By.xpath("//button[normalize-space()='" + text + "']")).isEmpty();
+        return waitDisplayed(
+                By.xpath("//button[normalize-space()='" + text + "']"));
     }
 
-    /** Displayed label containing {@code label}, scoped inside a &lt;form&gt;. */
+    /** Label containing {@code label}, scoped inside a &lt;form&gt;. */
     public boolean formLabelPresent(String label) {
-        try {
-            return driver.findElements(By.xpath(
-                    "//form//label[contains(normalize-space(),'" + label + "')]"))
-                    .stream().anyMatch(WebElement::isDisplayed);
-        } catch (RuntimeException e) {
-            return false;
-        }
+        return waitDisplayed(By.xpath("//form//label[contains(normalize-space(),'"
+                + label + "')]"));
     }
 
-    /** Displayed button with exact text {@code text}, scoped inside a &lt;form&gt;. */
+    /** Button with exact text {@code text}, scoped inside a &lt;form&gt;. */
     public boolean formButtonPresent(String text) {
-        try {
-            return driver.findElements(By.xpath(
-                    "//form//button[normalize-space()='" + text + "']"))
-                    .stream().anyMatch(WebElement::isDisplayed);
-        } catch (RuntimeException e) {
-            return false;
-        }
+        return waitDisplayed(By.xpath(
+                "//form//button[normalize-space()='" + text + "']"));
     }
 
     /** Waits until the current URL contains {@code part}. */
@@ -151,15 +162,27 @@ public abstract class BasePage {
     /** Waits until a form label is present (page rendered). */
     public boolean waitLabel(String label) {
         try {
-            return wait.until(d -> labelPresent(label));
+            // Instant check inside the poll: labelPresent() itself waits,
+            // and nesting the two waits would compound their timeouts.
+            return wait.until(d -> labelPresentNow(label));
         } catch (TimeoutException e) {
             return false;
         }
     }
 
+    private boolean labelPresentNow(String label) {
+        try {
+            return driver.findElements(By.xpath(
+                    "//label[contains(normalize-space(),'" + label + "')]"))
+                    .stream().anyMatch(WebElement::isDisplayed);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     public boolean labelPresent(String label) {
-        return !driver.findElements(By.xpath(
-                "//label[contains(normalize-space(),'" + label + "')]")).isEmpty();
+        return waitDisplayed(By.xpath(
+                "//label[contains(normalize-space(),'" + label + "')]"));
     }
 
     /** Input inside the form group labelled {@code label}. */
@@ -186,7 +209,11 @@ public abstract class BasePage {
         clickable(By.xpath("//label[normalize-space()='" + label + "']"
                 + "/ancestor::div[contains(@class,'oxd-input-group')]"
                 + "//div[contains(@class,'oxd-select-text')]")).click();
-        visible(By.cssSelector(".oxd-select-dropdown .oxd-select-option"));
+        // Explicit wait before counting options: the placeholder renders
+        // first, the real options can follow a beat later.
+        wait.until(d -> d.findElements(
+                        By.cssSelector(".oxd-select-dropdown .oxd-select-option"))
+                .stream().filter(WebElement::isDisplayed).count() > 1);
         return driver.findElements(
                         By.cssSelector(".oxd-select-dropdown .oxd-select-option"))
                 .stream().map(e -> e.getText().trim()).filter(t -> !t.isEmpty())

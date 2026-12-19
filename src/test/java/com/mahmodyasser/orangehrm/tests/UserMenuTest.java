@@ -65,6 +65,9 @@ public class UserMenuTest extends BaseTest {
         nav.waitUrlContains("updatePassword");
         Assert.assertTrue(nav.waitLabel("Current Password"),
                 "Change Password form should be visible");
+        // Explicit wait before counting the password fields.
+        wait.until(d -> d.findElements(
+                By.cssSelector("input[type='password']")).size() >= 3);
         Assert.assertTrue(driver.findElements(
                         By.cssSelector("input[type='password']")).size() >= 3,
                 "Current/New/Confirm password fields should be present");
