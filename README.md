@@ -67,7 +67,7 @@ Page Object Model under `src/test/java/com/mahmodyasser/orangehrm/`:
 
 ## Tech
 
-Java 17 · Selenium WebDriver 4.21 · TestNG 7.10 · Maven · Page Object Model.
+Java 17 · Selenium WebDriver 4.55 · TestNG 7.10 · Maven · Page Object Model.
 Selenium Manager resolves ChromeDriver automatically.
 
 ## Run
