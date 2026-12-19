@@ -34,9 +34,16 @@ public class DirectoryPage extends BasePage {
         clickButton("Search");
         // Wait for the search to finish, not just for a (possibly stale,
         // pre-search) card to be on screen.
-        wait.until(d -> d.findElements(By.cssSelector(".oxd-loading-spinner"))
-                .stream().noneMatch(WebElement::isDisplayed));
-        visible(By.cssSelector(".orangehrm-directory-card"));
+        // The spinner may not have appeared yet, so spinner-gone alone can
+        // read stale pre-search cards. Wait until every visible card matches.
+        String needle = firstName.toLowerCase();
+        wait.until(d -> {
+            var names = d.findElements(By.cssSelector(".orangehrm-directory-card-header"))
+                    .stream().filter(WebElement::isDisplayed)
+                    .map(e -> e.getText().trim().toLowerCase())
+                    .filter(n -> !n.isEmpty()).toList();
+            return !names.isEmpty() && names.stream().allMatch(n -> n.contains(needle));
+        });
     }
 
     /** Options of the Job Title filter dropdown, read from the live demo. */
