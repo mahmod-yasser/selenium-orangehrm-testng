@@ -1,5 +1,8 @@
 # Selenium + Java + TestNG — OrangeHRM
 
+[![Tests](https://github.com/mahmod-yasser/selenium-orangehrm-testng/actions/workflows/tests.yml/badge.svg)](https://github.com/mahmod-yasser/selenium-orangehrm-testng/actions/workflows/tests.yml)
+
+
 UI automation practice project against the public
 [OrangeHRM demo](https://opensource-demo.orangehrmlive.com/) (Admin / admin123).
 
