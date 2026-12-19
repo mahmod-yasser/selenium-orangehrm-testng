@@ -230,6 +230,10 @@ public class ModulePagesTest extends BaseTest {
     public void buzzComposerTyping() {
         loginAsAdmin();
         BuzzPage buzz = new BuzzPage(driver).open();
+        Assert.assertTrue(buzz.composerPresent(),
+                "Buzz post composer should be present");
+        Assert.assertFalse(buzz.buttonEnabled("Post"),
+                "Post button should be disabled before typing");
         String typed = buzz.typeInComposer("Hello from a practice test");
         Assert.assertEquals(typed, "Hello from a practice test",
                 "Composer should hold the typed text");
