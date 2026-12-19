@@ -96,7 +96,32 @@ public class PimPage extends BasePage {
 
     public void searchByName(String fullName) {
         String before = recordsText();
-        autocompleteByLabel("Employee Name", fullName);
+        // Type the full name, but match the suggestion on first+last tokens:
+        // the dropdown may render the name without the middle name, so an
+        // exact full-string contains() can time out even though the right
+        // employee is suggested.
+        String[] tokens = fullName.trim().split("\\s+");
+        String first = tokens[0].toLowerCase();
+        String last = tokens[tokens.length - 1].toLowerCase();
+        WebElement input = inputByLabel("Employee Name");
+        input.click();
+        input.sendKeys(fullName);
+        By options = By.xpath("//div[contains(@class,'oxd-autocomplete-dropdown')]"
+                + "//div[contains(@class,'oxd-autocomplete-option')]");
+        wait.until(d -> {
+            try {
+                for (WebElement option : d.findElements(options)) {
+                    String text = option.getText().toLowerCase();
+                    if (text.contains(first) && text.contains(last)) {
+                        option.click();
+                        return true;
+                    }
+                }
+            } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                return false;
+            }
+            return false;
+        });
         clickButton("Search");
         waitRecordsChanged(before);
     }
