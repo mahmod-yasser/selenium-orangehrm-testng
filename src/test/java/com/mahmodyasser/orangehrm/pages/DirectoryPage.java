@@ -38,11 +38,15 @@ public class DirectoryPage extends BasePage {
         // read stale pre-search cards. Wait until every visible card matches.
         String needle = firstName.toLowerCase();
         wait.until(d -> {
+          try {
             var names = d.findElements(By.cssSelector(".orangehrm-directory-card-header"))
                     .stream().filter(WebElement::isDisplayed)
                     .map(e -> e.getText().trim().toLowerCase())
                     .filter(n -> !n.isEmpty()).toList();
             return !names.isEmpty() && names.stream().allMatch(n -> n.contains(needle));
+          } catch (org.openqa.selenium.StaleElementReferenceException e) {
+            return false; // cards re-rendered mid-read; keep waiting
+          }
         });
     }
 
