@@ -58,7 +58,8 @@ public class BaseTest {
 
     /** Logs in with the public demo admin account and asserts the Dashboard. */
     protected void loginAsAdmin() {
-        // Shared public demo can be slow to land on the Dashboard; retry once.
+        // Shared public demo can be slow to land on the Dashboard: up to three
+        // attempts, and every failed one is logged so the retry never hides it.
         for (int attempt = 0; attempt < 3; attempt++) {
             try {
                 new LoginPage(driver).open().login("Admin", "admin123");
@@ -69,6 +70,7 @@ public class BaseTest {
                 if (attempt == 2) {
                     throw e;
                 }
+                System.err.println("[loginAsAdmin] attempt " + (attempt + 1) + " failed: " + e);
             }
         }
     }
