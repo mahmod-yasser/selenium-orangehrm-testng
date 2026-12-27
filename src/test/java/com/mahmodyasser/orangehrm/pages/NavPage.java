@@ -126,9 +126,25 @@ public class NavPage extends BasePage {
                 });
     }
 
-    /** Clicks the side-menu chevron that collapses/expands the menu. */
+    /**
+     * Clicks the side-menu chevron that collapses/expands the menu. The
+     * chevron slides with the menu, and a click during that animation can be
+     * lost, so wait until its position is the same in two polls in a row.
+     */
     public void toggleSideMenu() {
-        clickable(By.cssSelector(".oxd-main-menu-button")).click();
+        By chevron = By.cssSelector(".oxd-main-menu-button");
+        org.openqa.selenium.Rectangle[] previous = new org.openqa.selenium.Rectangle[1];
+        wait.until(d -> {
+            try {
+                org.openqa.selenium.Rectangle current = d.findElement(chevron).getRect();
+                boolean still = current.equals(previous[0]);
+                previous[0] = current;
+                return still;
+            } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                return false;
+            }
+        });
+        clickable(chevron).click();
     }
 
     /** Waits until the collapsed menu hides its item labels. */
