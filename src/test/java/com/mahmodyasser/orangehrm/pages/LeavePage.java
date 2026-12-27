@@ -29,8 +29,9 @@ public class LeavePage extends BasePage {
             }
         }
         if (!driver.getCurrentUrl().contains("applyLeave")) {
-            driver.get("https://opensource-demo.orangehrmlive.com"
-                    + "/web/index.php/leave/applyLeave");
+            // No direct navigation: a broken Apply tab must fail the test.
+            throw new IllegalStateException("Apply tab did not open the Apply Leave page, URL: "
+                    + driver.getCurrentUrl());
         }
         headingPresent("Apply Leave");
         waitLabel("Leave Type");
